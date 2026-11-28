@@ -7,7 +7,7 @@ const LINKS = [
   { href: "/gallery", label: "Gallery" },
   { href: "/account/rewards", label: "Rewards" },
   { href: "/mystery-shopper", label: "Mystery Shopper" },
-  { href: "/login", label: "Sign in" },
+  { href: "/account", label: "My account" },
 ];
 
 export function SiteFooter({ profile }: { profile: SalonProfile }) {

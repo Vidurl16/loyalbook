@@ -8,7 +8,7 @@ const prisma = new PrismaClient({ adapter: createDbAdapter() });
 
 async function main() {
   const spa = await prisma.spa.findFirstOrThrow();
-  const email = "client@perfect10.test";
+  const email = "client@vivacious.test";
   const passwordHash = await bcrypt.hash("ClientPass123!", 12);
 
   const previous = await prisma.user.findUnique({ where: { email }, include: { loyaltyAccount: true } });

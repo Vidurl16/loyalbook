@@ -1,8 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc";
 
@@ -62,10 +61,8 @@ type RatingState = {
 };
 
 function SubmitPageInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const visitId = searchParams.get("id") ?? "";
-  const { data: session } = useSession();
 
   const [ratings, setRatings] = useState<RatingState>({
     overallRating: 0,
@@ -246,7 +243,7 @@ function SubmitPageInner() {
                   fontFamily: "var(--font-abel), Abel, sans-serif",
                   fontSize: 11, color: "#8d8e8f", marginTop: 5,
                 }}>
-                  Upload your receipt to Google Drive and share the link (set to "Anyone with the link can view")
+                  Upload your receipt to Google Drive and share the link (set to &ldquo;Anyone with the link can view&rdquo;)
                 </div>
               </div>
               <div style={{ display: "flex", gap: 12 }}>

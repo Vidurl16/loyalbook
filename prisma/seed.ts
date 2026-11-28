@@ -144,12 +144,12 @@ async function main() {
     { name: "Microneedling Treatments", category: "Aesthetic Facials", durationMins: 60, price: 0, description: "Aesthetic microneedling treatments — price on request. Please consult your therapist." },
     // --- Nails: Manicures ---
     { name: "Express Manicure (30min)", category: "Nails", durationMins: 30, price: 245, description: "Quick, polished manicure including nail shaping, cuticle care and polish of your choice." },
-    { name: "Signature Manicure", category: "Nails", durationMins: 45, price: 275, description: "Signature Perfect 10 manicure with cuticle care, nail shaping, hand scrub, massage and polish." },
+    { name: "Signature Manicure", category: "Nails", durationMins: 45, price: 275, description: "Signature manicure with cuticle care, nail shaping, hand scrub, massage and polish." },
     { name: "Manicure", category: "Nails", durationMins: 45, price: 260, description: "Classic manicure with shaping, cuticle care and polish." },
     { name: "Manicure with Gel Polish", category: "Nails", durationMins: 60, price: 420, description: "Classic manicure combined with long-lasting light-cure gel polish for up to 3 weeks of wear." },
     // --- Nails: Pedicures ---
     { name: "Express Pedicure", category: "Nails", durationMins: 30, price: 275, description: "Quick pedicure with nail shaping, cuticle care and polish." },
-    { name: "Signature Pedicure", category: "Nails", durationMins: 60, price: 380, description: "Signature Perfect 10 pedicure with soak, exfoliation, massage and polish." },
+    { name: "Signature Pedicure", category: "Nails", durationMins: 60, price: 380, description: "Signature pedicure with soak, exfoliation, massage and polish." },
     { name: "Pedicure", category: "Nails", durationMins: 60, price: 370, description: "Classic pedicure with shaping, cuticle care, callus treatment and polish." },
     { name: "Medi-Heel Pedicure", category: "Nails", durationMins: 75, price: 525, description: "Intensive pedicure targeting cracked heels with medicated treatment, scrub and extended massage." },
     { name: "Pedicure with Gel Polish", category: "Nails", durationMins: 75, price: 520, description: "Classic pedicure combined with long-lasting light-cure gel polish." },
