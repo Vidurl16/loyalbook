@@ -40,7 +40,9 @@ async function main() {
       rebookingBonus: 100,
       rebookingWindowDays: 56,
       birthdayBonus: 200,
+      // Working example from the proposal (500 pts → R500); the owner sets real numbers in the admin.
       redemptionRate: 100,
+      redemptionValue: 100,
       minRedeem: 500,
     },
   });

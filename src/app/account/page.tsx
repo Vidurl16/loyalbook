@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
+import { pointsToRand } from "@/lib/points";
 import { formatDay, formatDayTime, formatRand, formatTime, greeting } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -32,7 +33,7 @@ export default function AccountPage() {
 
   const balance = me?.loyaltyAccount?.balance ?? 0;
   const minRedeem = config?.minRedeem ?? 500;
-  const randValue = config ? Math.round((balance / config.redemptionRate) * config.currencyUnitAmount) : 0;
+  const randValue = config ? pointsToRand(balance, config) : 0;
   const progress = Math.min(balance / minRedeem, 1);
   const firstName = session?.user?.name?.split(" ")[0];
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { router, protectedProcedure, adminProcedure } from "@/server/trpc";
+import { pointsEarnedFor } from "@/lib/points";
 
 export const appointmentsRouter = router({
   list: adminProcedure
@@ -165,9 +166,7 @@ export const appointmentsRouter = router({
         });
 
         if (!alreadyEarned && config && appointment.client.loyaltyAccount) {
-          const pointsEarned = Math.floor(
-            (appointment.service.price / config.currencyUnitAmount) * config.pointsPerUnit
-          );
+          const pointsEarned = pointsEarnedFor(appointment.service.price, config);
 
           // Check rebooking bonus eligibility
           const recentCompleted = await ctx.prisma.appointment.findFirst({

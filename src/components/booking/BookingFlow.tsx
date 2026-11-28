@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
+import { pointsEarnedFor } from "@/lib/points";
 import { ANY_THERAPIST, useBookingDraft, type Step } from "./useBookingDraft";
 import { Stepper } from "./Stepper";
 import { BookingSummary } from "./BookingSummary";
@@ -45,8 +46,7 @@ export function BookingFlow() {
 
   const step = resolveStep(draft.step, { service: !!service, staff: !!draft.staffId, at: !!draft.at });
 
-  const estimatedPoints =
-    loyaltyConfig && service ? Math.floor((service.price / loyaltyConfig.currencyUnitAmount) * loyaltyConfig.pointsPerUnit) : 0;
+  const estimatedPoints = loyaltyConfig && service ? pointsEarnedFor(service.price, loyaltyConfig) : 0;
 
   const createAppointment = trpc.appointments.create.useMutation({
     onSuccess: (data) => router.push(`/book/confirm?id=${data.id}&pts=${estimatedPoints}`),

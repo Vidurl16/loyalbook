@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, protectedProcedure, adminProcedure, ownerProcedure } from "@/server/trpc";
 import { computeTier, generateVoucherCode } from "@/lib/loyalty";
+import { pointsToRand } from "@/lib/points";
 
 export const loyaltyRouter = router({
   // Client self-service: always the authenticated user's own account.
@@ -29,12 +30,13 @@ export const loyaltyRouter = router({
     .input(
       z.object({
         spaId: z.string(),
-        pointsPerUnit: z.number().optional(),
-        currencyUnitAmount: z.number().optional(),
+        pointsPerUnit: z.number().min(0).optional(),
+        currencyUnitAmount: z.number().positive().optional(),
         rebookingBonus: z.number().optional(),
         rebookingWindowDays: z.number().optional(),
         birthdayBonus: z.number().optional(),
-        redemptionRate: z.number().optional(),
+        redemptionRate: z.number().positive().optional(),
+        redemptionValue: z.number().positive().optional(),
         minRedeem: z.number().optional(),
         expiryDays: z.number().nullable().optional(),
         voucherExpiryDays: z.number().optional(),
@@ -47,7 +49,7 @@ export const loyaltyRouter = router({
       const { tiers, ...rest } = input;
       // Trust the server-derived tenant over the client-supplied id where set.
       const spaId = ctx.spaId ?? input.spaId;
-      const { spaId: _drop, ...configFields } = rest;
+      const configFields = Object.fromEntries(Object.entries(rest).filter(([k]) => k !== "spaId"));
       const data = { ...configFields, ...(tiers ? { tiers } : {}) };
       return ctx.prisma.loyaltyConfig.upsert({
         where: { spaId },
@@ -78,8 +80,6 @@ export const loyaltyRouter = router({
 
       const config = await ctx.prisma.loyaltyConfig.findUnique({ where: { spaId: account.spaId } });
       const minRedeem = config?.minRedeem ?? 500;
-      const redemptionRate = config?.redemptionRate ?? 100; // points per currency unit
-      const currencyUnit = config?.currencyUnitAmount ?? 10; // rand per unit
       const voucherExpiryDays = config?.voucherExpiryDays ?? 90;
 
       if (input.points < minRedeem) {
@@ -90,7 +90,10 @@ export const loyaltyRouter = router({
       }
 
       // Rand value of the redeemed points, rounded to the nearest rand.
-      const discountValue = Math.round((input.points / redemptionRate) * currencyUnit);
+      const discountValue = pointsToRand(input.points, {
+        redemptionRate: config?.redemptionRate ?? 100,
+        redemptionValue: config?.redemptionValue ?? 10,
+      });
       if (discountValue <= 0) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "That many points is worth less than R1." });
       }
@@ -208,9 +211,10 @@ export const loyaltyRouter = router({
       if (!account) return { randValue: 0, products: [] };
 
       const config = await ctx.prisma.loyaltyConfig.findUnique({ where: { spaId: account.spaId } });
-      const redemptionRate = config?.redemptionRate ?? 100;
-      const currencyUnit = config?.currencyUnitAmount ?? 10;
-      const randValue = Math.floor((account.balance / redemptionRate) * currencyUnit);
+      const randValue = pointsToRand(account.balance, {
+        redemptionRate: config?.redemptionRate ?? 100,
+        redemptionValue: config?.redemptionValue ?? 10,
+      });
 
       const products = await ctx.prisma.product.findMany({
         where: { locationId: input.locationId, isPublished: true, inStock: true },
