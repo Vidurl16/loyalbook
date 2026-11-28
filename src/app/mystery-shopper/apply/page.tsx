@@ -17,10 +17,15 @@ export default function MysteryShopperRegisterVisitPage() {
   const categories = Array.from(new Set(services?.map((s) => s.category) ?? []));
 
   const register = trpc.mysteryShoppers.register.useMutation({ onSuccess: (v) => setVisitId(v.id) });
+  const { data: eligibility, isLoading: checking } = trpc.mysteryShoppers.eligibility.useQuery(
+    { locationId: LOCATION_ID },
+    { enabled: status === "authenticated" && !!LOCATION_ID }
+  );
+  const activeVisitId = visitId || (eligibility?.selected && eligibility.visitOpen ? eligibility.visitId : null);
 
   if (status === "unauthenticated") {
     return (
-      <Frame title="Sign in to register your visit" lede="Your visit and review are tied to your account.">
+      <Frame title="Sign in to register your visit" lede="Use the same email address you entered the programme with.">
         <Link href="/login?callbackUrl=/mystery-shopper/apply" className="btn-primary w-full">
           Sign in
         </Link>
@@ -28,14 +33,42 @@ export default function MysteryShopperRegisterVisitPage() {
     );
   }
 
-  if (visitId) {
+  if (status === "loading" || checking) {
+    return (
+      <Frame title="Register your visit" lede="Checking your entry…">
+        <div className="h-24" />
+      </Frame>
+    );
+  }
+
+  if (eligibility && !eligibility.selected) {
+    return (
+      <Frame title="This step is for chosen shoppers." lede="Enter the programme first. If you're chosen, come back here signed in with the same email address.">
+        <Link href="/mystery-shopper/enter" className="btn-primary w-full">
+          Enter the programme
+        </Link>
+      </Frame>
+    );
+  }
+
+  if (eligibility?.selected && eligibility.visitId && !eligibility.visitOpen) {
+    return (
+      <Frame title="Thank you." lede="Your mystery shopper visit is already registered and reviewed. The salon will be in touch about your reimbursement.">
+        <Link href="/account" className="btn-primary w-full">
+          My account
+        </Link>
+      </Frame>
+    );
+  }
+
+  if (activeVisitId) {
     return (
       <Frame title="You're registered." lede="Book and enjoy your treatment as a regular client. Afterwards, come back to submit your review.">
         <div className="flex flex-col gap-3">
           <Link href="/book" className="btn-primary w-full">
             Book a treatment
           </Link>
-          <Link href={`/mystery-shopper/submit?id=${visitId}`} className="btn-outline w-full">
+          <Link href={`/mystery-shopper/submit?id=${activeVisitId}`} className="btn-outline w-full">
             Submit my review
           </Link>
         </div>
