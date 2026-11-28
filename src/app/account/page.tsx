@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
 import { pointsToRand } from "@/lib/points";
-import { formatDay, formatDayTime, formatRand, formatTime, greeting } from "@/lib/format";
+import { formatDay, formatDayTime, formatPrice, formatRand, formatTime, greeting } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -66,7 +66,7 @@ export default function AccountPage() {
                 {formatDayTime(next.startAt)}
               </p>
               <div className="mt-auto flex items-center justify-between pt-6">
-                <span className="font-display text-[20px] text-ink">{formatRand(next.service.price)}</span>
+                <span className="font-display text-[20px] text-ink">{formatPrice(next.service.price)}</span>
                 <Link href="/account/bookings" className="btn-ghost text-pink-dark hover:text-pink">
                   Manage →
                 </Link>

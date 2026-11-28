@@ -2,6 +2,7 @@
 
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { trpc } from "@/lib/trpc";
+import { formatPrice } from "@/lib/format";
 import { useState } from "react";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
@@ -231,7 +232,7 @@ export default function ServicesPage() {
                                 )}
                               </td>
                               <td className="px-6 py-4 text-stone-600">{service!.durationMins} min</td>
-                              <td className="px-6 py-4 text-stone-800 font-medium">R {service!.price}</td>
+                              <td className="px-6 py-4 text-stone-800 font-medium">{formatPrice(service!.price)}</td>
                               <td className="px-6 py-4">
                                 <button
                                   onClick={() =>

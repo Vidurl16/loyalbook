@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { brand } from "@/lib/brand";
 import { Avatar } from "@/components/ui/Avatar";
 import { Stars } from "@/components/ui/Stars";
-import { formatRand } from "@/lib/format";
+import { formatFromPrice } from "@/lib/format";
 import { getSalonProfile, type SalonProfile } from "@/lib/salonProfile";
 
 export const dynamic = "force-dynamic";
@@ -11,17 +11,17 @@ export const dynamic = "force-dynamic";
 const SPA_ID = process.env.DEFAULT_SPA_ID ?? "";
 const LOCATION_ID = process.env.DEFAULT_LOCATION_ID ?? "";
 
-type CategorySummary = { name: string; count: number; from: number };
+type CategorySummary = { name: string; count: number; prices: number[] };
 
 async function loadCategories(): Promise<CategorySummary[]> {
-  const rows = await prisma.service.groupBy({
-    by: ["category"],
+  const rows = await prisma.service.findMany({
     where: { spaId: SPA_ID, isActive: true },
-    _count: { _all: true },
-    _min: { price: true },
+    select: { category: true, price: true },
     orderBy: { category: "asc" },
   });
-  return rows.map((r) => ({ name: r.category, count: r._count._all, from: r._min.price ?? 0 }));
+  const byCategory = new Map<string, number[]>();
+  for (const r of rows) byCategory.set(r.category, [...(byCategory.get(r.category) ?? []), r.price]);
+  return Array.from(byCategory, ([name, prices]) => ({ name, count: prices.length, prices }));
 }
 
 async function loadTeam() {
@@ -137,7 +137,7 @@ function Treatments({ categories }: { categories: CategorySummary[] }) {
             >
               <span className="font-display text-[20px] leading-tight text-ink">{c.name}</span>
               <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                {c.count} treatments · from {formatRand(c.from)}
+                {c.count} treatments · {formatFromPrice(c.prices)}
               </span>
             </Link>
           ))}

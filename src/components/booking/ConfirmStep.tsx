@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDayTime, formatRand } from "@/lib/format";
+import { formatDayTime, formatPrice } from "@/lib/format";
 import { BackButton, StepHeading } from "./StepHeading";
 
 type Service = { name: string; durationMins: number; price: number };
@@ -49,7 +49,7 @@ export function ConfirmStep({
         ))}
         <div className="flex items-center justify-between py-4">
           <dt className="text-[10px] uppercase tracking-[0.2em] text-muted">Price</dt>
-          <dd className="font-display text-[24px] text-ink">{formatRand(service.price)}</dd>
+          <dd className="font-display text-[24px] text-ink">{formatPrice(service.price)}</dd>
         </div>
       </dl>
 

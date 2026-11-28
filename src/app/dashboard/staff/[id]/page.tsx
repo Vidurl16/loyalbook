@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
+import { formatPrice } from "@/lib/format";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
@@ -211,7 +212,7 @@ export default function TherapistDetailPage() {
                         </td>
                         <td className="px-5 py-3 text-black">{apt.client?.name ?? "—"}</td>
                         <td className="px-5 py-3 text-black">{apt.service?.name}</td>
-                        <td className="px-5 py-3 text-black font-medium">R{apt.service?.price?.toLocaleString()}</td>
+                        <td className="px-5 py-3 text-black font-medium">{formatPrice(apt.service?.price)}</td>
                         <td className="px-5 py-3">
                           <span
                             className="inline-block px-2 py-0.5 text-xs font-medium text-white"

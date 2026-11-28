@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatRand } from "@/lib/format";
+import { formatFromPrice, formatPrice } from "@/lib/format";
 import { CardListSkeleton } from "@/components/ui/Skeleton";
 import { StepHeading } from "./StepHeading";
 
@@ -56,7 +56,7 @@ export function TreatmentStep({
   const overview = groupByCategory(visible).map(([name, rows]) => ({
     name,
     count: rows.length,
-    from: Math.min(...rows.map((r) => r.price)),
+    prices: rows.map((r) => r.price),
   }));
 
   return (
@@ -113,7 +113,7 @@ export function TreatmentStep({
             >
               <span className="font-display text-[19px] leading-tight text-ink">{c.name}</span>
               <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
-                {c.count} treatments · from {formatRand(c.from)}
+                {c.count} treatments · {formatFromPrice(c.prices)}
               </span>
             </button>
           ))}
@@ -141,7 +141,7 @@ export function TreatmentStep({
                         {s.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-relaxed text-muted">{s.description}</span>}
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block text-[15px] text-ink">{formatRand(s.price)}</span>
+                        <span className="block text-[15px] text-ink">{formatPrice(s.price)}</span>
                         <span className="block text-[10px] uppercase tracking-[0.18em] text-muted">{s.durationMins} min</span>
                       </span>
                     </button>
