@@ -92,3 +92,67 @@ export function describeHours(hours: WorkingHours | null | undefined) {
   }
   return lines.join("\n");
 }
+
+const DAY_WORDS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const TIME = String.raw`(\d{1,2})(?:[.:h](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?`;
+const SPAN = new RegExp(`${TIME}\\s*(?:-|–|—|to|till|until)\\s*${TIME}`, "i");
+
+const dayIndex = (word: string) => DAY_WORDS.indexOf(word.trim().toLowerCase().slice(0, 3));
+
+function parseDays(text: string): number[] | null {
+  const days: number[] = [];
+  for (const part of text.split(/,|&|\band\b/i).map((x) => x.trim()).filter(Boolean)) {
+    const range = part.match(/^([a-z]+)\.?\s*(?:-|–|—|to)\s*([a-z]+)\.?$/i);
+    if (range) {
+      const a = dayIndex(range[1]);
+      const b = dayIndex(range[2]);
+      if (a < 0 || b < 0) return null;
+      for (let d = a; ; d = (d + 1) % 7) {
+        days.push(d);
+        if (d === b) break;
+      }
+      continue;
+    }
+    const single = part.match(/^([a-z]+)s?\.?$/i);
+    if (!single || dayIndex(single[1]) < 0) return null;
+    days.push(dayIndex(single[1]));
+  }
+  return days.length ? days : null;
+}
+
+function to24(h: number, m: number, suffix: string | undefined) {
+  const s = suffix?.toLowerCase().replace(/\./g, "");
+  if (s === "pm" && h < 12) h += 12;
+  if (s === "am" && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+const hhmm = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+
+/**
+ * Reads opening hours an owner typed as text, e.g. "Monday-Thursday 8.30am - 4.30pm".
+ * One day range per line (or separated by ";"). Returns null unless every line is understood,
+ * so anything ambiguous is left for the owner to set in Settings.
+ */
+export function parseHoursText(text: string): WorkingHours | null {
+  const out: WorkingHours = {};
+  const lines = text.split(/\n|;/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  for (const line of lines) {
+    const span = line.match(SPAN);
+    const dayText = (span ? line.slice(0, span.index) : line.replace(/\bclosed\b/i, "")).replace(/[:\s]+$/, "");
+    const days = parseDays(dayText);
+    if (!days) return null;
+    if (span && line.slice(span.index! + span[0].length).replace(/[.,\s]/g, "")) return null;
+    if (!span) {
+      if (!/\bclosed\b/i.test(line)) return null;
+      continue;
+    }
+    const open = to24(Number(span[1]), Number(span[2] ?? 0), span[3]);
+    let close = to24(Number(span[4]), Number(span[5] ?? 0), span[6]);
+    if (!span[6] && close <= open && close < 12 * 60) close += 12 * 60;
+    if (close <= open || close > 24 * 60) return null;
+    for (const d of days) out[WEEKDAY_KEYS[d]] = { open: hhmm(open), close: hhmm(close) };
+  }
+  return Object.keys(out).length ? out : null;
+}

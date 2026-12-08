@@ -6,7 +6,10 @@ export const staffRouter = router({
   list: publicProcedure
     .input(z.object({ spaId: z.string(), serviceId: z.string().optional() }))
     .query(async ({ ctx, input }) => {
-      return ctx.prisma.staff.findMany({
+      // Public (the booking page uses it): therapists' email addresses only go to the salon's own admins.
+      const role = ctx.session?.user?.role;
+      const isAdmin = role === "owner" || role === "staff";
+      const rows = await ctx.prisma.staff.findMany({
         where: {
           spaId: input.spaId,
           ...(input.serviceId && {
@@ -18,6 +21,7 @@ export const staffRouter = router({
           services: { include: { service: true } },
         },
       });
+      return isAdmin ? rows : rows.map((r) => ({ ...r, user: { ...r.user, email: null } }));
     }),
 
   /**

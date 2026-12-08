@@ -8,12 +8,14 @@
  *   - DEFAULT_SPA_ID names an existing salon, and not one called Perfect 10;
  *   - this MENU_VERSION hasn't been applied yet (so owner edits after a sync are kept).
  *
+ * After that, every production build also runs tidyVivaciousSalon (sample therapists, typed hours).
+ *
  * Run by hand:  node node_modules/.bin/jiti scripts/sync-vivacious-menu.ts --local
  */
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { createDbAdapter } from "../src/lib/dbAdapter";
-import { syncVivaciousMenu } from "../prisma/data/syncMenu";
+import { syncVivaciousMenu, tidyVivaciousSalon } from "../prisma/data/syncMenu";
 
 async function main() {
   const args = new Set(process.argv.slice(2));
@@ -40,6 +42,9 @@ async function main() {
         `[menu-sync] applied: ${result.created} created, ${result.updated} updated, ${result.retired} retired, ` +
           `${result.sampleTeamRemoved} sample therapists and ${result.demoContentRemoved} demo items removed`
       );
+    const tidy = await tidyVivaciousSalon(prisma, spaId);
+    if (tidy.sampleTeamRemoved) console.log(`[menu-sync] removed ${tidy.sampleTeamRemoved} sample therapists`);
+    if (tidy.hoursFromText) console.log(`[menu-sync] booking hours set from the website text: ${JSON.stringify(tidy.hoursFromText)}`);
   } finally {
     await prisma.$disconnect();
   }
