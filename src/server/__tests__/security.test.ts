@@ -239,3 +239,20 @@ describe("booking rules are enforced on the server", () => {
     }
   });
 });
+
+describe("therapist privacy", () => {
+  it("the public therapist list hides email addresses; the salon's admins still see them", async () => {
+    const email = `${uid("t")}@test.local`;
+    const user = await prisma.user.create({ data: { email, name: "Private Therapist", role: "staff", spaId } });
+    const staff = await prisma.staff.create({ data: { userId: user.id, spaId } });
+    try {
+      const find = (rows: { id: string; user: { email: string | null } }[]) => rows.find((r) => r.id === staff.id)!;
+      expect(find(await anonCaller().staff.list({ spaId })).user.email).toBeNull();
+      expect(find(await clientCaller((await makeClient()).user.id).staff.list({ spaId })).user.email).toBeNull();
+      expect(find(await ownerCaller(user.id).staff.list({ spaId })).user.email).toBe(email);
+    } finally {
+      await prisma.staff.delete({ where: { id: staff.id } });
+      await prisma.user.delete({ where: { id: user.id } });
+    }
+  });
+});

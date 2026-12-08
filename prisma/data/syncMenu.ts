@@ -1,9 +1,10 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { DEFAULT_SALON_HOURS } from "../../src/lib/hours";
+import { DEFAULT_SALON_HOURS, parseHoursText } from "../../src/lib/hours";
 import { MENU_VERSION, VIVACIOUS_MENU } from "./vivacious-menu";
 
-/** Sample people from `seed-therapists.ts` / `seed-demo-client.ts` all use the reserved `.test` domain. */
-const SAMPLE_EMAIL = /@[^@]+\.test$/i;
+/** Sample people from `seed-therapists.ts` / `seed-demo-client.ts`: the reserved `.test` domain, and the
+ *  made-up Perfect 10 addresses an older version of `seed-therapists.ts` used. */
+const SAMPLE_EMAIL = /(@[^@]+\.test|@perfect10lalucia\.co\.za)$/i;
 
 /** Demo content from `scripts/seed-demo-client.ts`, matched exactly so real content is never touched. */
 const DEMO_REVIEW_AUTHORS = ["Thandi M.", "Nadia P.", "Lerato K."];
@@ -79,17 +80,7 @@ export async function syncVivaciousMenu(prisma: PrismaClient, spaId: string, opt
         data: { isActive: false },
       });
 
-      const samples = await tx.staff.findMany({ where: { spaId }, select: { id: true, userId: true, user: { select: { email: true } } } });
-      let sampleTeamRemoved = 0;
-      for (const s of samples) {
-        if (!s.user.email || !SAMPLE_EMAIL.test(s.user.email)) continue;
-        await tx.staffService.deleteMany({ where: { staffId: s.id } });
-        await tx.appointment.updateMany({ where: { staffId: s.id }, data: { staffId: null } });
-        await tx.staff.delete({ where: { id: s.id } });
-        await tx.notification.deleteMany({ where: { userId: s.userId } });
-        await tx.user.delete({ where: { id: s.userId } });
-        sampleTeamRemoved++;
-      }
+      const sampleTeamRemoved = await removeSampleTeam(tx, spaId);
 
       let demoContentRemoved = 0;
       const locations = await tx.location.findMany({ where: { spaId }, select: { id: true } });
@@ -139,4 +130,48 @@ export async function syncVivaciousMenu(prisma: PrismaClient, spaId: string, opt
     },
     { timeout: 60_000 }
   );
+}
+
+type Tx = Prisma.TransactionClient;
+
+/** Removes sample therapists; their bookings are kept, unassigned. Returns how many. */
+async function removeSampleTeam(tx: Tx, spaId: string) {
+  const staff = await tx.staff.findMany({ where: { spaId }, select: { id: true, userId: true, user: { select: { email: true } } } });
+  let removed = 0;
+  for (const s of staff) {
+    if (!s.user.email || !SAMPLE_EMAIL.test(s.user.email)) continue;
+    await tx.staffService.deleteMany({ where: { staffId: s.id } });
+    await tx.appointment.updateMany({ where: { staffId: s.id }, data: { staffId: null } });
+    await tx.staff.delete({ where: { id: s.id } });
+    await tx.notification.deleteMany({ where: { userId: s.userId } });
+    await tx.user.delete({ where: { id: s.userId } });
+    removed++;
+  }
+  return removed;
+}
+
+/**
+ * Runs on every production build, after the menu sync; safe to repeat, and a no-op once tidy.
+ * - Removes sample therapists (see SAMPLE_EMAIL).
+ * - Opening hours the owner typed as text in the old Settings page (shown in the footer) become
+ *   the hours bookings are taken in, when the text is unambiguous. The text is then cleared, as
+ *   the Settings page does, so the website and the booking page always show the same hours.
+ */
+export async function tidyVivaciousSalon(prisma: PrismaClient, spaId: string) {
+  return prisma.$transaction(async (tx) => {
+    const spa = await tx.spa.findUnique({ where: { id: spaId }, select: { settings: true } });
+    if (!spa) return { sampleTeamRemoved: 0, hoursFromText: null };
+    const sampleTeamRemoved = await removeSampleTeam(tx, spaId);
+
+    const settings = { ...((spa.settings as Record<string, unknown> | null) ?? {}) };
+    const website = { ...((settings.website as Record<string, unknown> | undefined) ?? {}) };
+    const typed = typeof website.hours === "string" ? website.hours.trim() : "";
+    const parsed = typed ? parseHoursText(typed) : null;
+    if (parsed) {
+      settings.bookingHours = parsed;
+      settings.website = { ...website, hours: "" };
+      await tx.spa.update({ where: { id: spaId }, data: { settings: settings as Prisma.InputJsonValue } });
+    }
+    return { sampleTeamRemoved, hoursFromText: parsed ? typed : null };
+  });
 }
