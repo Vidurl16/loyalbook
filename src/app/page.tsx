@@ -4,7 +4,9 @@ import { brand } from "@/lib/brand";
 import { Avatar } from "@/components/ui/Avatar";
 import { Stars } from "@/components/ui/Stars";
 import { formatFromPrice } from "@/lib/format";
+import { compareCategories } from "@/lib/menu";
 import { getSalonProfile, type SalonProfile } from "@/lib/salonProfile";
+import { whatsappHref } from "@/lib/websiteSettings";
 
 export const dynamic = "force-dynamic";
 
@@ -13,15 +15,23 @@ const LOCATION_ID = process.env.DEFAULT_LOCATION_ID ?? "";
 
 type CategorySummary = { name: string; count: number; prices: number[] };
 
+/** The salon's own photos (from its price list), never stock. */
+const SALON_PHOTOS = [
+  { src: "/brand/salon-balayage.jpg", alt: "Soft balayage waves" },
+  { src: "/brand/salon-sleek-bob.jpg", alt: "A sleek, glossy blunt bob" },
+  { src: "/brand/salon-long-gloss.jpg", alt: "Long, smooth, glossy brunette hair" },
+];
+
 async function loadCategories(): Promise<CategorySummary[]> {
   const rows = await prisma.service.findMany({
     where: { spaId: SPA_ID, isActive: true },
     select: { category: true, price: true },
-    orderBy: { category: "asc" },
   });
   const byCategory = new Map<string, number[]>();
   for (const r of rows) byCategory.set(r.category, [...(byCategory.get(r.category) ?? []), r.price]);
-  return Array.from(byCategory, ([name, prices]) => ({ name, count: prices.length, prices }));
+  return Array.from(byCategory, ([name, prices]) => ({ name, count: prices.length, prices })).sort((a, b) =>
+    compareCategories(a.name, b.name)
+  );
 }
 
 async function loadTeam() {
@@ -94,7 +104,7 @@ function Hero({ profile }: { profile: SalonProfile }) {
       <div className="order-1 md:order-2">
         <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-shell md:aspect-[4/5]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profile.heroImageUrl} alt="" className="h-full w-full object-cover" />
+          <img src={profile.heroImageUrl} alt={`Hair by ${profile.name}`} className="h-full w-full object-cover" />
         </div>
       </div>
     </section>
@@ -136,8 +146,9 @@ function Treatments({ categories }: { categories: CategorySummary[] }) {
               style={{ "--i": i } as React.CSSProperties}
             >
               <span className="font-display text-[20px] leading-tight text-ink">{c.name}</span>
-              <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                {c.count} treatments · {formatFromPrice(c.prices)}
+              <span className="flex flex-col gap-1 text-[11px] uppercase tracking-[0.18em]">
+                <span className="text-ink-soft">{formatFromPrice(c.prices)}</span>
+                <span className="text-muted">{c.count} treatments</span>
               </span>
             </Link>
           ))}
@@ -229,6 +240,7 @@ function MembersBand() {
 function Visit({ profile }: { profile: SalonProfile }) {
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${profile.name} ${profile.address}`)}`;
   const suburb = profile.address.split(",").map((s) => s.trim()).filter(Boolean).at(-2) ?? profile.address;
+  const wa = profile.whatsapp ? whatsappHref(profile.whatsapp) : null;
   return (
     <section className="border-t border-hairline">
       <div className="container-x grid gap-10 py-16 md:grid-cols-2 md:py-24">
@@ -241,7 +253,15 @@ function Visit({ profile }: { profile: SalonProfile }) {
               <>
                 <br />
                 <a href={`tel:${profile.phone.replace(/\s+/g, "")}`} className="hover:text-ink">
-                  {profile.phone}
+                  Call {profile.phone}
+                </a>
+              </>
+            )}
+            {wa && (
+              <>
+                <br />
+                <a href={wa} target="_blank" rel="noreferrer" className="hover:text-ink">
+                  WhatsApp {profile.whatsapp}
                 </a>
               </>
             )}
@@ -256,15 +276,27 @@ function Visit({ profile }: { profile: SalonProfile }) {
             <a href={mapsHref} target="_blank" rel="noreferrer" className="btn-outline">
               Open in Maps
             </a>
+            {wa && (
+              <a href={wa} target="_blank" rel="noreferrer" className="btn-outline">
+                WhatsApp us
+              </a>
+            )}
             <Link href="/book" className="btn-primary">
               Book a treatment
             </Link>
           </div>
         </div>
-        <div className="aspect-[4/3] overflow-hidden rounded-sm bg-shell">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/location.jpg" alt="" className="h-full w-full object-cover" />
-        </div>
+        <figure className="self-center">
+          <div className="grid grid-cols-3 gap-2 md:gap-3">
+            {SALON_PHOTOS.map((photo, i) => (
+              <div key={photo.src} className={`aspect-[3/4] overflow-hidden rounded-sm bg-shell ${i === 1 ? "md:translate-y-6" : ""}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.src} alt={photo.alt} loading="lazy" className="h-full w-full object-cover" />
+              </div>
+            ))}
+          </div>
+          <figcaption className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted md:mt-10">Recent work, done in the salon</figcaption>
+        </figure>
       </div>
     </section>
   );

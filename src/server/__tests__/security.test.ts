@@ -14,6 +14,15 @@ let serviceId: string;
 let seq = 0;
 const uid = (p: string) => `sec-test-${p}-${Date.now()}-${seq++}`;
 
+/** A weekday at 10:00 salon time (08:00 UTC), `daysAhead` or more days out: always within opening hours. */
+function weekdayAt10(daysAhead = 1) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + daysAhead);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCHours(8, 0, 0, 0);
+  return d;
+}
+
 function ctxFor(session: unknown): Ctx {
   return { prisma, session, spaId, locationId: null } as unknown as Ctx;
 }
@@ -40,7 +49,7 @@ beforeAll(async () => {
   const spa = await prisma.spa.findFirst();
   if (!spa) throw new Error("No spa — run the seed first.");
   spaId = spa.id;
-  const service = await prisma.service.findFirst({ where: { spaId } });
+  const service = await prisma.service.findFirst({ where: { spaId, isActive: true, bookableDays: { isEmpty: true } } });
   if (!service) throw new Error("No service — run the seed first.");
   serviceId = service.id;
 });
@@ -118,10 +127,11 @@ describe("C2 — booking cannot smuggle a points refund", () => {
   it("create ignores pointsRedeemed and cancel refunds nothing", async () => {
     const { user, account } = await makeClient();
     const caller = clientCaller(user.id);
+    const at = weekdayAt10(1 + (seq % 20));
     const appt = await caller.appointments.create({
       spaId, serviceId,
-      startAt: new Date(Date.now() + 8.64e7).toISOString(),
-      endAt: new Date(Date.now() + 8.64e7 + 3.6e6).toISOString(),
+      startAt: at.toISOString(),
+      endAt: new Date(at.getTime() + 3.6e6).toISOString(),
       // @ts-expect-error — field removed from the input schema; must be ignored if sent
       pointsRedeemed: 999999,
     });
@@ -162,5 +172,70 @@ describe("M1 — voucher redemption is atomic", () => {
     const acct = await prisma.loyaltyAccount.findUniqueOrThrow({ where: { id: account.id } });
     expect(acct.balance).toBeGreaterThanOrEqual(0);
     expect(acct.balance).toBe(100);
+  });
+});
+
+describe("booking rules are enforced on the server", () => {
+  /** Next date (UTC midnight-based) with the given weekday, at `hourUtc`. */
+  function nextWeekday(weekday: number, hourUtc: number) {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + 1);
+    while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCHours(hourUtc, 0, 0, 0);
+    return d;
+  }
+
+  it("rejects times outside opening hours and takes the length from the menu", async () => {
+    const { user } = await makeClient();
+    const caller = clientCaller(user.id);
+    const sunday = nextWeekday(0, 8);
+    await expect(
+      caller.appointments.create({ spaId, serviceId, startAt: sunday.toISOString(), endAt: sunday.toISOString() })
+    ).rejects.toThrow(/closed/);
+
+    const at = weekdayAt10(30);
+    const appt = await caller.appointments.create({ spaId, serviceId, startAt: at.toISOString(), endAt: at.toISOString() });
+    const service = await prisma.service.findUniqueOrThrow({ where: { id: serviceId } });
+    expect(appt.endAt.getTime() - appt.startAt.getTime()).toBe(service.durationMins * 60000);
+  });
+
+  it("only books day-restricted specials on their day", async () => {
+    const special = await prisma.service.create({
+      data: { spaId, name: uid("wed-special"), category: "Test", durationMins: 30, price: 80, bookableDays: [3] },
+    });
+    try {
+      const { user } = await makeClient();
+      const caller = clientCaller(user.id);
+      const tuesday = nextWeekday(2, 8);
+      await expect(
+        caller.appointments.create({ spaId, serviceId: special.id, startAt: tuesday.toISOString(), endAt: tuesday.toISOString() })
+      ).rejects.toThrow(/can't be booked on that day/);
+      const wednesday = nextWeekday(3, 8);
+      const ok = await caller.appointments.create({ spaId, serviceId: special.id, startAt: wednesday.toISOString(), endAt: wednesday.toISOString() });
+      expect(ok.serviceId).toBe(special.id);
+    } finally {
+      await prisma.appointment.deleteMany({ where: { serviceId: special.id } });
+      await prisma.service.delete({ where: { id: special.id } });
+    }
+  });
+
+  it("'any therapist' assigns a free trained therapist, and refuses once they're all taken", async () => {
+    const user = await prisma.user.create({ data: { email: `${uid("t")}@test.local`, name: "Test Therapist", role: "staff", spaId } });
+    const allWeek = Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, { open: "07:00", close: "20:00" }]));
+    const staff = await prisma.staff.create({ data: { userId: user.id, spaId, workingHours: allWeek } });
+    await prisma.staffService.create({ data: { staffId: staff.id, serviceId } });
+    try {
+      const at = weekdayAt10(40);
+      const first = await clientCaller((await makeClient()).user.id).appointments.create({ spaId, serviceId, startAt: at.toISOString(), endAt: at.toISOString() });
+      expect(first.staffId).toBe(staff.id);
+      await expect(
+        clientCaller((await makeClient()).user.id).appointments.create({ spaId, serviceId, startAt: at.toISOString(), endAt: at.toISOString() })
+      ).rejects.toThrow(/just been taken/);
+    } finally {
+      await prisma.appointment.deleteMany({ where: { staffId: staff.id } });
+      await prisma.staffService.deleteMany({ where: { staffId: staff.id } });
+      await prisma.staff.delete({ where: { id: staff.id } });
+      await prisma.user.delete({ where: { id: user.id } });
+    }
   });
 });

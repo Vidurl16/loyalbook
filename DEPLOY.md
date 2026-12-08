@@ -44,14 +44,14 @@ The win-back cron is scheduled weekly in `vercel.json`.
 
 ## Branding (per salon)
 
-| Var | Default |
+| Var | Default (Viv-a-cious; the Perfect 10 deployment sets all of these) |
 |-----|---------|
-| `NEXT_PUBLIC_BRAND_NAME` | `Perfect 10` |
-| `NEXT_PUBLIC_BRAND_ACCENT` | `#c9a85c` |
-| `NEXT_PUBLIC_BRAND_ACCENT_DARK` | `#8a6f3e` |
-| `NEXT_PUBLIC_BRAND_BG` | `#0e0c0a` |
-| `NEXT_PUBLIC_BRAND_LOGO` | `/brand/perfect10-logo.png` |
-| `NEXT_PUBLIC_BRAND_TAGLINE` | `Nail & Beauty Salon` |
+| `NEXT_PUBLIC_BRAND_NAME` | `Viv-a-cious` |
+| `NEXT_PUBLIC_BRAND_ACCENT` | `#fe329c` |
+| `NEXT_PUBLIC_BRAND_ACCENT_DARK` | `#d41d7f` |
+| `NEXT_PUBLIC_BRAND_BG` | `#ffffff` |
+| `NEXT_PUBLIC_BRAND_LOGO` | `/brand/vivacious-logo.png` |
+| `NEXT_PUBLIC_BRAND_TAGLINE` | `Hair & Beauty` |
 
 ## First deploy
 
@@ -59,3 +59,14 @@ The win-back cron is scheduled weekly in `vercel.json`.
 2. Set all env vars in Vercel.
 3. `vercel.json` build runs `prisma migrate deploy` automatically.
 4. Seed the salon's Spa/Location/services, then set the `*_SPA_ID` / `*_LOCATION_ID` vars.
+
+## Viv-a-cious treatment menu
+
+The price list lives in `prisma/data/vivacious-menu.ts`. Each Vercel **production** build of the
+Viv-a-cious deployment runs `scripts/sync-vivacious-menu.ts` after migrations. It applies the menu
+once per `MENU_VERSION`, then does nothing, so the owner's edits in Dashboard → Treatments are kept.
+It never runs for other brands or preview builds. To publish a revised price list, edit the file and
+bump `MENU_VERSION`. Run it against a local database with `npm run menu:sync`.
+
+Opening hours are set in Dashboard → Settings → Opening hours. Treatments nobody is trained for
+are booked against those hours and arrive unassigned, so bookings work before the team is set up.

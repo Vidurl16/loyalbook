@@ -23,6 +23,7 @@ Resend for email · Vitest.
 - `src/lib/points.ts` — all points maths (earning and voucher value). Use it; don't inline formulas.
 - `src/lib/format.ts` — `formatRand`, and `formatPrice` for treatment prices (0 = "Price on request").
 - `prisma/` — schema, migrations (`prisma migrate deploy` runs on build), `seed.ts`.
+- `prisma/data/vivacious-menu.ts` — the Viv-a-cious price list; synced once per `MENU_VERSION` on production builds (see `DEPLOY.md`).
 - Root `*.ts` scripts: `create-admin.ts`, `seed-therapists.ts` (sample data, dev only), and older
   Perfect 10 one-off data scripts.
 

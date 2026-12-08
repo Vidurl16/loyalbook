@@ -2,11 +2,12 @@
 
 import { STEPS, STEP_LABELS, type Step } from "./useBookingDraft";
 
-export function Stepper({ current, onJump }: { current: Step; onJump: (step: Step) => void }) {
-  const idx = STEPS.indexOf(current);
+export function Stepper({ current, onJump, skipTherapist = false }: { current: Step; onJump: (step: Step) => void; skipTherapist?: boolean }) {
+  const steps: readonly Step[] = skipTherapist ? STEPS.filter((s) => s !== "therapist") : STEPS;
+  const idx = steps.indexOf(current);
   return (
     <ol className="flex gap-1.5" aria-label="Booking progress">
-      {STEPS.map((s, i) => {
+      {steps.map((s, i) => {
         const done = i < idx;
         const active = i === idx;
         return (

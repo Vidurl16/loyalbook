@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/lib/brand";
 import type { SalonProfile } from "@/lib/salonProfile";
+import { whatsappHref } from "@/lib/websiteSettings";
 
 const LINKS = [
   { href: "/book", label: "Book a treatment" },
@@ -21,6 +22,11 @@ export function SiteFooter({ profile }: { profile: SalonProfile }) {
           {profile.phone && (
             <a href={`tel:${profile.phone.replace(/\s+/g, "")}`} className="mt-1 block text-[14px] text-ink-soft hover:text-ink">
               {profile.phone}
+            </a>
+          )}
+          {profile.whatsapp && whatsappHref(profile.whatsapp) && (
+            <a href={whatsappHref(profile.whatsapp)!} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] text-ink-soft hover:text-ink">
+              WhatsApp {profile.whatsapp}
             </a>
           )}
           {profile.instagram && (

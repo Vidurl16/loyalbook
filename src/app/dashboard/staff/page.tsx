@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc";
+import { groupByCategory } from "@/lib/menu";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { Avatar } from "@/components/ui/Avatar";
@@ -26,12 +27,6 @@ const label = "mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#c98d82
 
 type ServiceRow = { id: string; name: string; category: string };
 
-function groupServices(services: ServiceRow[]) {
-  const map = new Map<string, ServiceRow[]>();
-  for (const s of services) map.set(s.category, [...(map.get(s.category) ?? []), s]);
-  return Array.from(map.entries());
-}
-
 function TherapistForm({
   draft,
   services,
@@ -49,7 +44,7 @@ function TherapistForm({
   saving: boolean;
   isNew: boolean;
 }) {
-  const groups = useMemo(() => groupServices(services), [services]);
+  const groups = useMemo(() => groupByCategory(services), [services]);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => onChange({ ...draft, [k]: v });
   const toggleService = (id: string) =>
     set("serviceIds", draft.serviceIds.includes(id) ? draft.serviceIds.filter((x) => x !== id) : [...draft.serviceIds, id]);

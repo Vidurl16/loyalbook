@@ -75,7 +75,7 @@ export default function AccountPage() {
           ) : (
             <>
               <h2 className="font-display text-[22px] leading-tight text-ink">Nothing booked yet.</h2>
-              <p className="mt-1 text-[14px] text-ink-soft">Pick a treatment, a therapist and a time in under a minute.</p>
+              <p className="mt-1 text-[14px] text-ink-soft">Pick a treatment and a time in under a minute.</p>
               <Link href="/book" className="btn-primary mt-6 w-full">
                 Book a treatment
               </Link>

@@ -239,6 +239,12 @@ model Service {
   price        Float
   description  String?
   isActive     Boolean       @default(true)
+  /// Shown as "from R…": the price list gives a starting price.
+  priceFrom    Boolean       @default(false)
+  /// Weekdays the treatment can be booked (0 = Sunday … 6 = Saturday). Empty = any day.
+  bookableDays Int[]         @default([])
+  /// Order within its category on the menu.
+  sortOrder    Int           @default(0)
   spa          Spa           @relation(fields: [spaId], references: [id])
   appointments Appointment[]
   staffServices StaffService[]

@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && next build",
+    "build": "prisma generate && prisma migrate deploy && node node_modules/.bin/jiti scripts/sync-vivacious-menu.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",
     "db:seed": "node node_modules/.bin/jiti prisma/seed.ts",
+    "menu:sync": "node node_modules/.bin/jiti scripts/sync-vivacious-menu.ts --local",
     "db:setup": "prisma migrate dev && node node_modules/.bin/jiti prisma/seed.ts",
     "test": "vitest run"
   },
@@ -52,6 +53,7 @@
     "@vitest/coverage-v8": "^4.1.10",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "jiti": "^2.7.0",
     "playwright": "^1.61.1",
     "tailwindcss": "^4",
     "typescript": "^5",
