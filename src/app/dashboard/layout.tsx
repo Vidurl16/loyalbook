@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/login?callbackUrl=/dashboard");
   }
 
-  const role = (session.user as any)?.role;
+  const role = session.user?.role;
   if (role !== "owner" && role !== "staff") {
     // Regular clients get sent to their account page
     redirect("/account");

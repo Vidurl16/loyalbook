@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className="min-h-dvh">
         <Providers>
-          <AppShell footer={<SiteFooter profile={profile} />}>{children}</AppShell>
+          <AppShell hasTeam={profile.hasTeam} footer={<SiteFooter profile={profile} />}>{children}</AppShell>
         </Providers>
       </body>
     </html>

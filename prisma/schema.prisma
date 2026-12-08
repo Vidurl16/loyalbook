@@ -239,6 +239,12 @@ model Service {
   price        Float
   description  String?
   isActive     Boolean       @default(true)
+  /// Shown as "from R…": the price list gives a starting price.
+  priceFrom    Boolean       @default(false)
+  /// Weekdays the treatment can be booked (0 = Sunday … 6 = Saturday). Empty = any day.
+  bookableDays Int[]         @default([])
+  /// Order within its category on the menu.
+  sortOrder    Int           @default(0)
   spa          Spa           @relation(fields: [spaId], references: [id])
   appointments Appointment[]
   staffServices StaffService[]
@@ -333,12 +339,16 @@ model PointsTransaction {
 model LoyaltyConfig {
   id                   String  @id @default(cuid())
   spaId                String  @unique
-  pointsPerUnit        Float   @default(1)    // points per R10 spent
-  currencyUnitAmount   Float   @default(10)   // e.g. R10 per unit
+  // Earning: pointsPerUnit points for every currencyUnitAmount rand spent.
+  pointsPerUnit        Float   @default(1)
+  currencyUnitAmount   Float   @default(10)
   rebookingBonus       Int     @default(100)
   rebookingWindowDays  Int     @default(56)   // 8 weeks
   birthdayBonus        Int     @default(200)
-  redemptionRate       Float   @default(100)  // 100 points = R10
+  // Redeeming: redemptionRate points are worth redemptionValue rand. Kept
+  // separate from the earning unit so changing one never silently changes the other.
+  redemptionRate       Float   @default(100)
+  redemptionValue      Float   @default(10)
   minRedeem            Int     @default(500)
   expiryDays           Int?                   // null = no expiry
   voucherExpiryDays    Int     @default(90)   // minted vouchers valid for N days

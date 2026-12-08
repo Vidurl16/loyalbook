@@ -7,6 +7,7 @@ import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { trpc } from "@/lib/trpc";
 import { websiteFromSettings, type WebsiteSettings } from "@/lib/websiteSettings";
+import { salonHoursFromSettings, type WeekdayKey, type WorkingHours } from "@/lib/hours";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID ?? "";
 
@@ -14,6 +15,10 @@ const TIMEZONES = ["Africa/Johannesburg", "Africa/Cairo", "Africa/Lagos", "Europ
 const CURRENCIES = ["ZAR", "USD", "EUR", "GBP", "AED"];
 
 type Prize = { label: string; weight: number; win: boolean };
+
+const DAYS: [WeekdayKey, string][] = [
+  ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
+];
 
 const input = "w-full rounded-sm border border-[#efdcd8] bg-[#faf6f5] px-3 py-2.5 text-[14px] text-[#232122] outline-none focus:border-[#fe329c]";
 const label = "mb-2 block text-[11px] uppercase tracking-[0.1em] text-[#c98d82]";
@@ -56,10 +61,12 @@ function SettingsForm({ spa }: { spa: Spa }) {
     const raw = (spa.settings as { mysteryPrizes?: Prize[] } | null)?.mysteryPrizes;
     return Array.isArray(raw) ? raw : [];
   });
+  const [hours, setHours] = useState<WorkingHours>(() => salonHoursFromSettings(spa.settings));
   const [saved, setSaved] = useState(false);
 
   async function save() {
-    await updateSpa.mutateAsync({ spaId: SPA_ID, ...details, website, mysteryPrizes: prizes });
+    // Hours shown on the site now come from the opening hours below, so clear the old free-text note.
+    await updateSpa.mutateAsync({ spaId: SPA_ID, ...details, website: { ...website, hours: "" }, mysteryPrizes: prizes, bookingHours: hours });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   }
@@ -114,15 +121,48 @@ function SettingsForm({ spa }: { spa: Spa }) {
                   <input className={input} value={website.phone} onChange={setW("phone")} placeholder="+27 31 000 0000" />
                 </div>
                 <div>
+                  <label className={label}>WhatsApp</label>
+                  <input className={input} value={website.whatsapp} onChange={setW("whatsapp")} placeholder="068 194 2131" />
+                </div>
+                <div>
                   <label className={label}>Instagram handle</label>
                   <input className={input} value={website.instagram} onChange={setW("instagram")} placeholder="vivacious_hairandbeauty" />
                 </div>
               </div>
-              <div>
-                <label className={label}>Opening hours</label>
-                <textarea className={input} rows={3} value={website.hours} onChange={setW("hours")} placeholder={"Mon–Fri 08:30–17:30\nSat 08:00–14:00\nSun closed"} />
-              </div>
               <ImageUpload folder="site" label="Hero photo" value={website.heroImageUrl} onUploaded={(url) => setWebsite((w) => ({ ...w, heroImageUrl: url }))} />
+            </Section>
+
+            <Section
+              title="Opening hours"
+              hint="Clients can book any time the salon is open. Shown on the website too. Therapists you add later get their own hours on the Team page."
+            >
+              {DAYS.map(([key, name]) => {
+                const day = hours[key];
+                return (
+                  <div key={key} className="grid grid-cols-[110px_1fr] items-center gap-4">
+                    <label className="flex items-center gap-2 text-[13px] text-[#232122]">
+                      <input
+                        type="checkbox"
+                        checked={!!day}
+                        onChange={(e) =>
+                          setHours((h) => ({ ...h, [key]: e.target.checked ? { open: "08:00", close: "17:00" } : null }))
+                        }
+                        className="accent-[#fe329c]"
+                      />
+                      {name}
+                    </label>
+                    {day ? (
+                      <div className="flex items-center gap-3">
+                        <input type="time" step={1800} className={`${input} max-w-[140px]`} value={day.open} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, open: e.target.value } }))} />
+                        <span className="text-[#8d8e8f]">to</span>
+                        <input type="time" step={1800} className={`${input} max-w-[140px]`} value={day.close} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, close: e.target.value } }))} />
+                      </div>
+                    ) : (
+                      <span className="text-[13px] text-[#8d8e8f]">Closed</span>
+                    )}
+                  </div>
+                );
+              })}
             </Section>
 
             <Section title="Mystery shopper rewards" hint="What an entrant can be drawn for. Weight is how likely it is relative to the others. Leave empty to use the defaults.">

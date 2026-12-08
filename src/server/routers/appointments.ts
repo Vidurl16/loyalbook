@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { router, protectedProcedure, adminProcedure } from "@/server/trpc";
+import { pointsEarnedFor } from "@/lib/points";
+import { cleanHours, salonClock, salonHoursFromSettings, withinHours } from "@/lib/hours";
 
 export const appointmentsRouter = router({
   list: adminProcedure
@@ -84,32 +86,71 @@ export const appointmentsRouter = router({
       // Client is always the authenticated user — never trust a client-supplied id.
       const clientId = ctx.session.user.id;
 
+      const service = await ctx.prisma.service.findFirst({
+        where: { id: input.serviceId, spaId: input.spaId, isActive: true },
+        select: { id: true, durationMins: true, bookableDays: true },
+      });
+      if (!service) throw new Error("That treatment is no longer on the menu. Please choose another.");
+
+      // The length always comes from the menu, not the browser.
+      const startAt = new Date(input.startAt);
+      const endAt = new Date(startAt.getTime() + service.durationMins * 60000);
+      if (Number.isNaN(startAt.getTime()) || startAt.getTime() < Date.now()) {
+        throw new Error("Please choose a time in the future.");
+      }
+      if (service.bookableDays.length > 0 && !service.bookableDays.includes(salonClock(startAt).weekday)) {
+        throw new Error("This treatment can't be booked on that day. Please choose another day.");
+      }
+
       // Duplicate booking detection (same client, same time)
       const duplicate = await ctx.prisma.appointment.findFirst({
-        where: {
-          clientId,
-          startAt: new Date(input.startAt),
-          status: { in: ["pending", "confirmed"] },
-        },
+        where: { clientId, startAt, status: { in: ["pending", "confirmed"] } },
       });
       if (duplicate) {
         throw new Error("You already have a booking at this time.");
       }
 
-      // Therapist double-booking prevention (overlapping time slots)
-      if (input.staffId) {
-        const conflict = await ctx.prisma.appointment.findFirst({
+      const isFree = async (staffId: string) =>
+        !(await ctx.prisma.appointment.findFirst({
           where: {
-            staffId: input.staffId,
+            staffId,
             status: { in: ["pending", "confirmed"] },
-            AND: [
-              { startAt: { lt: new Date(input.endAt) } },
-              { endAt: { gt: new Date(input.startAt) } },
-            ],
+            AND: [{ startAt: { lt: endAt } }, { endAt: { gt: startAt } }],
           },
+          select: { id: true },
+        }));
+
+      let staffId: string | null = null;
+      if (input.staffId) {
+        const chosen = await ctx.prisma.staff.findFirst({
+          where: { id: input.staffId, spaId: input.spaId },
+          select: { id: true, workingHours: true },
         });
-        if (conflict) {
+        if (!chosen) throw new Error("That therapist isn't taking bookings. Please choose another.");
+        if (!withinHours(cleanHours(chosen.workingHours), startAt, endAt) || !(await isFree(chosen.id))) {
           throw new Error("This therapist is already booked during that time. Please choose a different time or therapist.");
+        }
+        staffId = chosen.id;
+      } else {
+        // "Any therapist": the first trained therapist who is working and free.
+        const trained = await ctx.prisma.staff.findMany({
+          where: { spaId: input.spaId, services: { some: { serviceId: service.id } } },
+          select: { id: true, workingHours: true },
+        });
+        if (trained.length > 0) {
+          for (const t of trained) {
+            if (withinHours(cleanHours(t.workingHours), startAt, endAt) && (await isFree(t.id))) {
+              staffId = t.id;
+              break;
+            }
+          }
+          if (!staffId) throw new Error("That time has just been taken. Please pick another.");
+        } else {
+          // No team set up for this treatment yet: a request within opening hours, confirmed by the salon.
+          const spa = await ctx.prisma.spa.findUnique({ where: { id: input.spaId }, select: { settings: true } });
+          if (!withinHours(salonHoursFromSettings(spa?.settings), startAt, endAt)) {
+            throw new Error("The salon is closed at that time. Please choose another time.");
+          }
         }
       }
 
@@ -117,10 +158,10 @@ export const appointmentsRouter = router({
         data: {
           spaId: input.spaId,
           clientId,
-          ...(input.staffId ? { staffId: input.staffId } : {}),
-          serviceId: input.serviceId,
-          startAt: new Date(input.startAt),
-          endAt: new Date(input.endAt),
+          staffId,
+          serviceId: service.id,
+          startAt,
+          endAt,
           notes: input.notes,
         },
         include: { service: true, staff: { include: { user: true } } },
@@ -165,9 +206,7 @@ export const appointmentsRouter = router({
         });
 
         if (!alreadyEarned && config && appointment.client.loyaltyAccount) {
-          const pointsEarned = Math.floor(
-            (appointment.service.price / config.currencyUnitAmount) * config.pointsPerUnit
-          );
+          const pointsEarned = pointsEarnedFor(appointment.service.price, config);
 
           // Check rebooking bonus eligibility
           const recentCompleted = await ctx.prisma.appointment.findFirst({

@@ -18,7 +18,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/" && pathname.startsWith(href));
 }
 
-export function SiteHeader({ minimal = false }: { minimal?: boolean }) {
+export function SiteHeader({ minimal = false, hasTeam = true }: { minimal?: boolean; hasTeam?: boolean }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const firstName = session?.user?.name?.split(" ")[0];
@@ -41,7 +41,7 @@ export function SiteHeader({ minimal = false }: { minimal?: boolean }) {
 
         {!minimal && (
           <nav className="hidden items-center gap-8 md:flex">
-            {NAV.map((item) => {
+            {NAV.filter((item) => hasTeam || item.href !== "/#team").map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link

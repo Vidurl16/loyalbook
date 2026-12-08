@@ -5,7 +5,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
-import { formatDay, formatDayTime, formatRand, formatTime, greeting } from "@/lib/format";
+import { pointsToRand } from "@/lib/points";
+import { formatDay, formatDayTime, formatPrice, formatRand, formatTime, greeting } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -32,7 +33,7 @@ export default function AccountPage() {
 
   const balance = me?.loyaltyAccount?.balance ?? 0;
   const minRedeem = config?.minRedeem ?? 500;
-  const randValue = config ? Math.round((balance / config.redemptionRate) * config.currencyUnitAmount) : 0;
+  const randValue = config ? pointsToRand(balance, config) : 0;
   const progress = Math.min(balance / minRedeem, 1);
   const firstName = session?.user?.name?.split(" ")[0];
 
@@ -65,7 +66,7 @@ export default function AccountPage() {
                 {formatDayTime(next.startAt)}
               </p>
               <div className="mt-auto flex items-center justify-between pt-6">
-                <span className="font-display text-[20px] text-ink">{formatRand(next.service.price)}</span>
+                <span className="font-display text-[20px] text-ink">{formatPrice(next.service.price)}</span>
                 <Link href="/account/bookings" className="btn-ghost text-pink-dark hover:text-pink">
                   Manage →
                 </Link>
@@ -74,7 +75,7 @@ export default function AccountPage() {
           ) : (
             <>
               <h2 className="font-display text-[22px] leading-tight text-ink">Nothing booked yet.</h2>
-              <p className="mt-1 text-[14px] text-ink-soft">Pick a treatment, a therapist and a time in under a minute.</p>
+              <p className="mt-1 text-[14px] text-ink-soft">Pick a treatment and a time in under a minute.</p>
               <Link href="/book" className="btn-primary mt-6 w-full">
                 Book a treatment
               </Link>

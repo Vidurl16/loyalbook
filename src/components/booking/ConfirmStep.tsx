@@ -1,9 +1,9 @@
 "use client";
 
-import { formatDayTime, formatRand } from "@/lib/format";
+import { formatDayTime, formatDuration, formatPrice } from "@/lib/format";
 import { BackButton, StepHeading } from "./StepHeading";
 
-type Service = { name: string; durationMins: number; price: number };
+type Service = { name: string; durationMins: number; price: number; priceFrom?: boolean };
 
 export function ConfirmStep({
   service,
@@ -32,7 +32,7 @@ export function ConfirmStep({
     ["Treatment", service.name],
     ["Therapist", therapistName],
     ["When", formatDayTime(at)],
-    ["Duration", `${service.durationMins} min`],
+    ["Duration", formatDuration(service.durationMins)],
     ...(notes ? [["Notes", notes]] : []),
   ];
 
@@ -49,9 +49,15 @@ export function ConfirmStep({
         ))}
         <div className="flex items-center justify-between py-4">
           <dt className="text-[10px] uppercase tracking-[0.2em] text-muted">Price</dt>
-          <dd className="font-display text-[24px] text-ink">{formatRand(service.price)}</dd>
+          <dd className="font-display text-[24px] text-ink">{formatPrice(service.price, service.priceFrom)}</dd>
         </div>
       </dl>
+
+      {service.priceFrom && (
+        <p className="mt-3 text-[12px] leading-relaxed text-muted">
+          This is a starting price. Your therapist confirms the final price in the salon, depending on length and product used.
+        </p>
+      )}
 
       {estimatedPoints > 0 && (
         <p className="mt-4 rounded-sm border-l-2 border-l-pink bg-shell px-4 py-3 text-[13px] text-ink-soft">

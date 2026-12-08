@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
+import { pointsToRand } from "@/lib/points";
 import { formatDay, formatRand } from "@/lib/format";
 import { PointsMeter } from "@/components/rewards/PointsMeter";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -45,10 +46,8 @@ export default function RewardsPage() {
   });
 
   const balance = account?.balance ?? 0;
-  const redemptionRate = config?.redemptionRate ?? 100;
-  const unit = config?.currencyUnitAmount ?? 10;
   const minRedeem = config?.minRedeem ?? 500;
-  const toRand = (pts: number) => Math.round((pts / redemptionRate) * unit);
+  const toRand = (pts: number) => (config ? pointsToRand(pts, config) : 0);
   const options = [minRedeem, 1000, 2500, balance].filter((v, i, arr) => v >= minRedeem && v <= balance && arr.indexOf(v) === i);
   const activeVouchers = (vouchers ?? []).filter((v) => v.status === "active");
 

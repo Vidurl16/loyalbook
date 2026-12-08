@@ -41,8 +41,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ id: user.id }, { status: 201 });
-  } catch (err: any) {
-    console.error("[register]", err?.message ?? err);
+  } catch (err) {
+    console.error("[register]", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });
   }
 }

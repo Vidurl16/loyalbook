@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
+import { greeting } from "@/lib/format";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
@@ -17,13 +18,24 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
-  Facials: "🧖‍♀️",
-  Peels: "✨",
-  Massage: "💆",
-  "Body Treatments": "🌿",
+  "Hair Colour": "🎨",
+  "Hair Styling": "💇‍♀️",
+  "Hair Treatments": "✨",
+  Cuts: "✂️",
+  "Bridal & Make-up": "💄",
+  Nails: "💅",
+  "Hands & Feet": "🦶",
   "Brows & Lashes": "👁️",
   Waxing: "🪷",
-  Nails: "💅",
+  "Permanent Make-up & Tattoo": "🖋️",
+  "Facials & Peels": "🧖‍♀️",
+  "DermaClear Facials": "🫧",
+  "Harmony XL Pro": "🔆",
+  "Laser Hair Removal": "🔆",
+  "Body Contouring": "🌿",
+  Massage: "💆",
+  "Spa Hydrobar": "💧",
+  "Pensioners' Wednesday": "🌸",
 };
 
 export default function DashboardPage() {
@@ -47,8 +59,8 @@ export default function DashboardPage() {
       <main className="flex-1 p-8 overflow-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-black" style={{ fontFamily: "Didot, Georgia, serif" }}>
-              Good morning, {session?.user?.name?.split(" ")[0]} 👋
+            <h1 className="font-display text-[28px] text-[#232122]">
+              {greeting()}, {session?.user?.name?.split(" ")[0]}
             </h1>
             <p className="text-[#8D8E8F] text-sm mt-1">
               {new Date().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
@@ -82,7 +94,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white border border-[#efdcd8] p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-semibold text-black">Today&apos;s Treatments</h2>
+              <h2 className="font-display text-[20px] text-[#232122]">Today&apos;s treatments</h2>
               <span className="text-xs text-[#8D8E8F]">{todayAppts?.length ?? 0} scheduled</span>
             </div>
             {!todayAppts || todayAppts.length === 0 ? (
@@ -99,7 +111,7 @@ export default function DashboardPage() {
                       <span className="text-xl shrink-0">{CATEGORY_ICONS[apt.service?.category] ?? "✨"}</span>
                       <div className="min-w-0">
                         <div className="font-medium text-black text-sm truncate">{apt.client?.name}</div>
-                        <div className="text-xs text-[#8D8E8F] truncate">{apt.service?.name} · {apt.staff?.user?.name}</div>
+                        <div className="text-xs text-[#8D8E8F] truncate">{apt.service?.name} · {apt.staff?.user?.name ?? "Unassigned"}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -127,7 +139,7 @@ export default function DashboardPage() {
 
           {/* Upcoming birthdays */}
           <div className="bg-white border border-[#efdcd8] p-6">
-            <h2 className="font-semibold text-black mb-5">🎂 Upcoming Birthdays</h2>
+            <h2 className="mb-5 font-display text-[20px] text-[#232122]">Upcoming birthdays</h2>
             {!birthdays || birthdays.length === 0 ? (
               <p className="text-[#8D8E8F] text-sm">No birthdays in the next 30 days.</p>
             ) : (

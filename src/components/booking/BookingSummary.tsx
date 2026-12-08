@@ -1,9 +1,9 @@
 "use client";
 
-import { formatDayTime, formatRand } from "@/lib/format";
+import { formatDayTime, formatDuration, formatPrice } from "@/lib/format";
 import type { Step } from "./useBookingDraft";
 
-type Service = { name: string; durationMins: number; price: number };
+type Service = { name: string; durationMins: number; price: number; priceFrom?: boolean };
 
 function Row({ label, value, onChange }: { label: string; value: string; onChange: () => void }) {
   return (
@@ -34,7 +34,7 @@ export function BookingSummary({
     <aside className="mt-6 divide-y divide-hairline rounded-sm border-l-2 border-l-pink bg-shell px-5">
       <Row
         label="Treatment"
-        value={`${service.name} · ${service.durationMins} min · ${formatRand(service.price)}`}
+        value={`${service.name} · ${formatDuration(service.durationMins)} · ${formatPrice(service.price, service.priceFrom)}`}
         onChange={() => onChange("treatment")}
       />
       {therapistName && <Row label="Therapist" value={therapistName} onChange={() => onChange("therapist")} />}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { router, adminProcedure, publicProcedure } from "@/server/trpc";
+import { cleanHours, salonHoursFromSettings } from "@/lib/hours";
 
 export const staffRouter = router({
   list: publicProcedure
@@ -19,27 +20,46 @@ export const staffRouter = router({
       });
     }),
 
-  getAvailability: publicProcedure
-    .input(z.object({ staffId: z.string(), date: z.string(), durationMins: z.number() }))
+  /**
+   * What the booking page needs to offer times for one treatment on one day:
+   * - a specific therapist → their hours and bookings;
+   * - "any therapist" → every therapist trained for the treatment;
+   * - nobody trained for it (or no team yet) → the salon's opening hours, booked as a request.
+   */
+  availability: publicProcedure
+    .input(z.object({ spaId: z.string(), serviceId: z.string(), staffId: z.string().optional(), from: z.string(), to: z.string() }))
     .query(async ({ ctx, input }) => {
-      const staff = await ctx.prisma.staff.findUnique({
-        where: { id: input.staffId },
-        select: { workingHours: true },
+      const staff = await ctx.prisma.staff.findMany({
+        where: input.staffId
+          ? { id: input.staffId, spaId: input.spaId }
+          : { spaId: input.spaId, services: { some: { serviceId: input.serviceId } } },
+        select: { id: true, workingHours: true },
       });
 
-      const existing = await ctx.prisma.appointment.findMany({
+      if (staff.length === 0) {
+        const spa = await ctx.prisma.spa.findUnique({ where: { id: input.spaId }, select: { settings: true } });
+        return { mode: "salon" as const, workingHours: salonHoursFromSettings(spa?.settings), calendars: [] };
+      }
+
+      const booked = await ctx.prisma.appointment.findMany({
         where: {
-          staffId: input.staffId,
-          startAt: {
-            gte: new Date(input.date),
-            lt: new Date(new Date(input.date).getTime() + 86400000),
-          },
+          staffId: { in: staff.map((s) => s.id) },
+          startAt: { lt: new Date(input.to) },
+          endAt: { gt: new Date(input.from) },
           status: { in: ["pending", "confirmed"] },
         },
-        select: { startAt: true, endAt: true },
+        select: { staffId: true, startAt: true, endAt: true },
       });
 
-      return { workingHours: staff?.workingHours, bookedSlots: existing };
+      return {
+        mode: "staff" as const,
+        workingHours: null,
+        calendars: staff.map((s) => ({
+          staffId: s.id,
+          workingHours: cleanHours(s.workingHours),
+          booked: booked.filter((b) => b.staffId === s.id).map(({ startAt, endAt }) => ({ startAt, endAt })),
+        })),
+      };
     }),
 
   update: adminProcedure

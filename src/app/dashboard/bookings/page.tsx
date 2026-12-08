@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { formatPrice } from "@/lib/format";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
@@ -175,7 +176,7 @@ export default function BookingsPage() {
                             <td className="px-4 py-3 text-black">
                               {booking.staff?.user?.name ?? <span className="text-[#8D8E8F] italic">Unassigned</span>}
                             </td>
-                            <td className="px-4 py-3 text-black font-medium">R{booking.service?.price?.toLocaleString()}</td>
+                            <td className="px-4 py-3 text-black font-medium">{formatPrice(booking.service?.price)}</td>
                             <td className="px-4 py-3">
                               <span className="inline-block px-2 py-0.5 text-xs font-medium text-white" style={{ background: s.color }}>
                                 {s.label}

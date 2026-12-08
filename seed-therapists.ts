@@ -1,5 +1,6 @@
 /**
- * Seed fake therapists for Perfect 10 La Lucia.
+ * Seed SAMPLE therapists for local development and demos only.
+ * Never run against a live salon: the owner adds the real team in the admin.
  * Run with: node node_modules/.bin/jiti seed-therapists.ts
  */
 import "dotenv/config";
@@ -23,63 +24,63 @@ async function main() {
   const therapists = [
     {
       name: "Amara Pillay",
-      email: "amara@perfect10lalucia.co.za",
+      email: "amara@vivacious.test",
       bio: "Amara is a certified skin therapist with over 8 years of experience specialising in Nimue and Environ advanced facial treatments. She has a passion for corrective skincare and helping clients achieve their best skin.",
       color: "#c4a882",
       categories: ["Facials", "Body Treatments"],
     },
     {
       name: "Jade van der Berg",
-      email: "jade@perfect10lalucia.co.za",
-      bio: "Jade is Perfect 10's nail artistry expert with 6 years of experience in gel, acrylic, Bio Sculpture extensions and intricate nail art. Known for her precision and creative designs.",
+      email: "jade@vivacious.test",
+      bio: "Jade is our nail artistry expert with 6 years of experience in gel, acrylic, Bio Sculpture extensions and intricate nail art. Known for her precision and creative designs.",
       color: "#a8c4c0",
       categories: ["Nails"],
     },
     {
       name: "Leila Patel",
-      email: "leila@perfect10lalucia.co.za",
+      email: "leila@vivacious.test",
       bio: "Leila specialises in brow and lash treatments including keratin lash lifts, brow lamination and henna brows. She is also a certified waxing therapist with a gentle, thorough technique.",
       color: "#c4a8b8",
       categories: ["Brows & Lashes", "Waxing"],
     },
     {
       name: "Sasha Reddy",
-      email: "sasha@perfect10lalucia.co.za",
+      email: "sasha@vivacious.test",
       bio: "Sasha is our body and wellness specialist with training in Swedish, hot stone and aromatherapy massage. Her treatments are deeply relaxing and tailored to each client's stress and tension points.",
       color: "#b8c4a8",
       categories: ["Body Treatments", "Waxing"],
     },
     {
       name: "Tanya Williams",
-      email: "tanya@perfect10lalucia.co.za",
+      email: "tanya@vivacious.test",
       bio: "Tanya is a multi-brand facial therapist trained in Placecol, Guinot and Dermalogica. She excels at skin analysis and creating personalised facial protocols for every skin type and concern.",
       color: "#c4b8a8",
       categories: ["Facials"],
     },
     {
       name: "Nomvula Dlamini",
-      email: "nomvula@perfect10lalucia.co.za",
+      email: "nomvula@vivacious.test",
       bio: "Nomvula is a passionate nail technician with expertise in Bio Sculpture gel, shellac and intricate nail art. Known for her long-lasting finishes and attention to nail health.",
       color: "#d4b8e0",
       categories: ["Nails"],
     },
     {
       name: "Chloé Fourie",
-      email: "chloe@perfect10lalucia.co.za",
+      email: "chloe@vivacious.test",
       bio: "Chloé is a certified Nimue skin therapist specialising in corrective and anti-aging facials. She has completed advanced Nimue training and is passionate about results-driven skincare.",
       color: "#f0d5c8",
       categories: ["Facials", "Body Treatments"],
     },
     {
       name: "Priya Singh",
-      email: "priya@perfect10lalucia.co.za",
+      email: "priya@vivacious.test",
       bio: "Priya is our wellness and massage specialist with expertise in Swedish, deep tissue, hot stone and aromatherapy massage. She tailors every session to relieve tension and restore balance.",
       color: "#c8e0d4",
       categories: ["Body Treatments"],
     },
     {
       name: "Monique Joubert",
-      email: "monique@perfect10lalucia.co.za",
+      email: "monique@vivacious.test",
       bio: "Monique specialises in dermaplaning and advanced exfoliation treatments. She is also trained in full waxing services, including Brazilian and Hollywood. Known for her gentle, precise technique.",
       color: "#e0d4c8",
       categories: ["Facials", "Waxing"],

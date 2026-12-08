@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatRand } from "@/lib/format";
+import { formatDuration, formatFromPrice, formatPrice } from "@/lib/format";
+import { CATEGORY_NOTES, bookableDaysLabel, groupByCategory } from "@/lib/menu";
 import { CardListSkeleton } from "@/components/ui/Skeleton";
 import { StepHeading } from "./StepHeading";
 
@@ -12,13 +13,9 @@ export type ServiceRow = {
   durationMins: number;
   price: number;
   description?: string | null;
+  priceFrom?: boolean;
+  bookableDays?: number[];
 };
-
-function groupByCategory(services: ServiceRow[]) {
-  const groups = new Map<string, ServiceRow[]>();
-  for (const s of services) groups.set(s.category, [...(groups.get(s.category) ?? []), s]);
-  return Array.from(groups.entries());
-}
 
 function matches(s: ServiceRow, q: string) {
   const hay = `${s.name} ${s.category} ${s.description ?? ""}`.toLowerCase();
@@ -56,7 +53,7 @@ export function TreatmentStep({
   const overview = groupByCategory(visible).map(([name, rows]) => ({
     name,
     count: rows.length,
-    from: Math.min(...rows.map((r) => r.price)),
+    prices: rows.map((r) => r.price),
   }));
 
   return (
@@ -112,8 +109,9 @@ export function TreatmentStep({
               style={{ "--i": i } as React.CSSProperties}
             >
               <span className="font-display text-[19px] leading-tight text-ink">{c.name}</span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
-                {c.count} treatments · from {formatRand(c.from)}
+              <span className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.18em]">
+                <span className="text-ink-soft">{formatFromPrice(c.prices)}</span>
+                <span className="text-muted">{c.count} treatments</span>
               </span>
             </button>
           ))}
@@ -124,9 +122,14 @@ export function TreatmentStep({
         <div className="mt-2 flex flex-col gap-8">
           {groups.map(([name, rows]) => (
             <div key={name}>
-              <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="font-display text-[22px] text-ink">{name}</h2>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{rows.length}</span>
+              <div className="mb-3">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="font-display text-[22px] text-ink">{name}</h2>
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{rows.length}</span>
+                </div>
+                {CATEGORY_NOTES[name] && (
+                  <p className="mt-1.5 max-w-2xl border-l-2 border-l-blush pl-3 text-[13px] leading-relaxed text-ink-soft">{CATEGORY_NOTES[name]}</p>
+                )}
               </div>
               <ul className="card divide-y divide-hairline">
                 {rows.map((s) => (
@@ -138,11 +141,19 @@ export function TreatmentStep({
                     >
                       <span className="min-w-0">
                         <span className="block font-display text-[17px] leading-snug text-ink group-hover:text-pink-dark">{s.name}</span>
-                        {s.description && <span className="mt-1 line-clamp-2 block text-[13px] leading-relaxed text-muted">{s.description}</span>}
+                        {bookableDaysLabel(s.bookableDays) && (
+                          <span className="mt-1.5 inline-block rounded-sm bg-blush-tint px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-pink-dark">
+                            {bookableDaysLabel(s.bookableDays)}
+                          </span>
+                        )}
+                        {s.description && <span className="mt-1 block text-[13px] leading-relaxed text-muted">{s.description}</span>}
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block text-[15px] text-ink">{formatRand(s.price)}</span>
-                        <span className="block text-[10px] uppercase tracking-[0.18em] text-muted">{s.durationMins} min</span>
+                        <span className="block whitespace-nowrap text-[15px] text-ink">
+                          {s.priceFrom && s.price > 0 && <span className="mr-1 text-[11px] uppercase tracking-[0.12em] text-muted">from</span>}
+                          {formatPrice(s.price)}
+                        </span>
+                        <span className="block whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-muted">{formatDuration(s.durationMins)}</span>
                       </span>
                     </button>
                   </li>

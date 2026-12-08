@@ -1,5 +1,5 @@
 /**
- * Creates an owner (admin) account for Perfect 10 La Lucia.
+ * Creates the salon owner (admin) account.
  * Run with: node node_modules/.bin/jiti create-admin.ts
  *
  * Usage (ADMIN_PASSWORD is required — there is no default):
@@ -9,14 +9,16 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { createDbAdapter } from "./src/lib/dbAdapter";
+import { brand } from "./src/lib/brand";
 
 const prisma = new PrismaClient({ adapter: createDbAdapter(), log: [] });
 
 async function main() {
-  const email    = process.env.ADMIN_EMAIL    ?? "admin@perfect10lalucia.co.za";
+  const email    = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
-  const name     = process.env.ADMIN_NAME     ?? "Perfect 10 Admin";
+  const name     = process.env.ADMIN_NAME     ?? `${brand.name} Owner`;
 
+  if (!email) throw new Error("ADMIN_EMAIL env var is required.");
   if (!password || password.length < 10) {
     throw new Error("ADMIN_PASSWORD env var is required (min 10 chars) — no default is provided.");
   }

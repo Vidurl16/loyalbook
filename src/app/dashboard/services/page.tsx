@@ -1,279 +1,254 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { trpc } from "@/lib/trpc";
-import { useState } from "react";
+import { formatDuration, formatPrice } from "@/lib/format";
+import { DAY_SHORT, MENU_CATEGORIES, bookableDaysLabel, groupByCategory } from "@/lib/menu";
 
-const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
+const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID ?? "";
 
-const CATEGORY_ICONS: Record<string, string> = {
-  Facials: "🧖‍♀️",
-  Peels: "✨",
-  Massage: "💆",
-  "Body Treatments": "🌿",
-  "Brows & Lashes": "👁️",
-  Waxing: "🪷",
-  Nails: "💅",
+const input = "w-full rounded-sm border border-[#efdcd8] bg-[#faf6f5] px-3 py-2.5 text-[14px] text-[#232122] outline-none focus:border-[#fe329c]";
+const label = "mb-2 block text-[11px] uppercase tracking-[0.1em] text-[#c98d82]";
+const primary = "rounded-sm bg-[#232122] px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#d41d7f] disabled:opacity-40";
+const ghost = "rounded-sm px-4 py-2.5 text-[12px] uppercase tracking-[0.14em] text-[#8d8e8f] transition-colors hover:text-[#232122]";
+
+type Draft = {
+  name: string;
+  category: string;
+  durationMins: number;
+  price: number;
+  priceFrom: boolean;
+  description: string;
+  bookableDays: number[];
 };
 
+const EMPTY: Draft = { name: "", category: MENU_CATEGORIES[0], durationMins: 60, price: 0, priceFrom: false, description: "", bookableDays: [] };
+
+function TreatmentForm({
+  initial,
+  categories,
+  saving,
+  submitLabel,
+  onSave,
+  onCancel,
+}: {
+  initial: Draft;
+  categories: string[];
+  saving: boolean;
+  submitLabel: string;
+  onSave: (d: Draft) => void;
+  onCancel: () => void;
+}) {
+  const [d, setD] = useState<Draft>(initial);
+  const toggleDay = (day: number) =>
+    setD((x) => ({ ...x, bookableDays: x.bookableDays.includes(day) ? x.bookableDays.filter((v) => v !== day) : [...x.bookableDays, day].sort() }));
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="md:col-span-2">
+        <label className={label}>Treatment name</label>
+        <input className={input} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="e.g. Full Colour" autoFocus />
+      </div>
+      <div>
+        <label className={label}>Category</label>
+        <input className={input} list="treatment-categories" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value })} />
+        <datalist id="treatment-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={label}>Price (R)</label>
+          <input type="number" min={0} className={input} value={d.price} onChange={(e) => setD({ ...d, price: Number(e.target.value) })} />
+        </div>
+        <div>
+          <label className={label}>Minutes</label>
+          <input type="number" min={5} step={5} className={input} value={d.durationMins} onChange={(e) => setD({ ...d, durationMins: Number(e.target.value) })} />
+        </div>
+      </div>
+      <label className="flex items-center gap-2 text-[13px] text-[#4a4547]">
+        <input type="checkbox" checked={d.priceFrom} onChange={(e) => setD({ ...d, priceFrom: e.target.checked })} className="accent-[#fe329c]" />
+        Starting price (shows as “from R…”)
+      </label>
+      <p className="self-center text-[12px] text-[#8d8e8f]">Price 0 shows as “Price on request”.</p>
+      <div className="md:col-span-2">
+        <label className={label}>Description (optional)</label>
+        <textarea className={input} rows={2} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} />
+      </div>
+      <div className="md:col-span-2">
+        <label className={label}>Bookable on</label>
+        <div className="flex flex-wrap gap-2">
+          {DAY_SHORT.map((name, day) => {
+            const on = d.bookableDays.includes(day);
+            return (
+              <button
+                key={name}
+                type="button"
+                onClick={() => toggleDay(day)}
+                className={`rounded-sm border px-3 py-1.5 text-[12px] transition-colors ${
+                  on ? "border-[#fe329c] bg-[#fff0f8] text-[#d41d7f]" : "border-[#efdcd8] text-[#8d8e8f] hover:border-[#e8bab3]"
+                }`}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-[12px] text-[#8d8e8f]">
+          {d.bookableDays.length ? bookableDaysLabel(d.bookableDays) : "Any day the salon is open. Pick days only for specials like Pensioners’ Wednesday."}
+        </p>
+      </div>
+      <div className="flex gap-2 md:col-span-2">
+        <button type="button" className={primary} disabled={saving || !d.name.trim() || !d.category.trim() || d.durationMins < 5} onClick={() => onSave(d)}>
+          {saving ? "Saving…" : submitLabel}
+        </button>
+        <button type="button" className={ghost} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ServicesPage() {
   const utils = trpc.useUtils();
+  const { data: services, isLoading } = trpc.services.adminList.useQuery({ spaId: SPA_ID }, { enabled: !!SPA_ID });
+  const refresh = () => {
+    utils.services.adminList.invalidate();
+    utils.services.list.invalidate();
+  };
+  const update = trpc.services.update.useMutation({ onSuccess: refresh });
+  const create = trpc.services.create.useMutation({ onSuccess: refresh });
 
-  const { data: services, isLoading } = trpc.services.list.useQuery(
-    { spaId: SPA_ID },
-    { enabled: !!SPA_ID }
-  );
-
-  const updateService = trpc.services.update.useMutation({
-    onSuccess: () => utils.services.list.invalidate(),
-  });
-
-  const createService = trpc.services.create.useMutation({
-    onSuccess: () => {
-      utils.services.list.invalidate();
-      setShowForm(false);
-      setForm({ name: "", category: "Facials", durationMins: 60, price: 0, description: "" });
-    },
-  });
-
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    category: "Facials",
-    durationMins: 60,
-    price: 0,
-    description: "",
-  });
+  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<{
-    name: string;
-    category: string;
-    durationMins: number;
-    price: number;
-    description: string;
-  } | null>(null);
+  const [query, setQuery] = useState("");
+  const [showOff, setShowOff] = useState(false);
 
-  const categories = ["Facials", "Massage", "Body Treatments", "Brows & Lashes", "Waxing", "Nails"];
-
-  const grouped = (services ?? []).reduce<Record<string, typeof services>>((acc, s) => {
-    if (!acc[s!.category]) acc[s!.category] = [];
-    acc[s!.category]!.push(s);
-    return acc;
-  }, {} as Record<string, typeof services>);
+  const categories = useMemo(
+    () => Array.from(new Set([...MENU_CATEGORIES, ...(services ?? []).map((s) => s.category)])),
+    [services]
+  );
+  const q = query.trim().toLowerCase();
+  const visible = (services ?? []).filter(
+    (s) => (showOff || s.isActive) && (!q || `${s.name} ${s.category}`.toLowerCase().includes(q))
+  );
+  const groups = groupByCategory(visible);
+  const activeCount = (services ?? []).filter((s) => s.isActive).length;
+  const offCount = (services ?? []).length - activeCount;
 
   return (
-    <div className="min-h-screen bg-stone-50 flex">
-      {/* Sidebar */}
+    <div className="flex min-h-screen bg-[#faf6f5]">
       <DashboardSidebar />
-
-      {/* Main */}
-      <main className="flex-1 p-8 overflow-auto">
-        <div className="flex items-center justify-between mb-8">
+      <main className="flex-1 overflow-auto p-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-display text-stone-800">Treatment Menu</h2>
-            <p className="text-stone-500 text-sm mt-1">Manage your services, pricing and availability</p>
+            <h2 className="font-display text-[28px] text-[#232122]">Treatment menu</h2>
+            <p className="mt-1 text-[13px] text-[#8d8e8f]">
+              {activeCount} treatments on the website. Prices, times and descriptions here are exactly what clients see.
+            </p>
           </div>
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors"
-          >
-            + Add Treatment
+          <button type="button" className={primary} onClick={() => { setAdding(true); setEditingId(null); }}>
+            + Add treatment
           </button>
         </div>
 
-        {/* Add form */}
-        {showForm && (
-          <div className="bg-white rounded-xl border border-stone-200 p-6 mb-8">
-            <h3 className="font-medium text-stone-800 mb-4">New Treatment</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Name</label>
-                <input
-                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Hydrating Facial"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Category</label>
-                <select
-                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm"
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                >
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Duration (mins)</label>
-                <input
-                  type="number"
-                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm"
-                  value={form.durationMins}
-                  onChange={(e) => setForm({ ...form, durationMins: Number(e.target.value) })}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Price (R)</label>
-                <input
-                  type="number"
-                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm"
-                  value={form.price}
-                  onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
-                />
-              </div>
-              <div className="col-span-2">
-                <label className="block text-xs font-medium text-stone-600 mb-1">Description</label>
-                <textarea
-                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm"
-                  rows={2}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => createService.mutate({ spaId: SPA_ID, ...form })}
-                disabled={!form.name || createService.isPending}
-                className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 disabled:opacity-50"
-              >
-                {createService.isPending ? "Saving…" : "Save Treatment"}
-              </button>
-              <button
-                onClick={() => setShowForm(false)}
-                className="text-stone-500 px-4 py-2 rounded-lg text-sm hover:bg-stone-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
+        {adding && (
+          <section className="mb-6 rounded-sm border border-[#efdcd8] bg-white p-6">
+            <h3 className="mb-5 text-[13px] uppercase tracking-[0.1em] text-[#232122]">New treatment</h3>
+            <TreatmentForm
+              initial={EMPTY}
+              categories={categories}
+              saving={create.isPending}
+              submitLabel="Add to menu"
+              onCancel={() => setAdding(false)}
+              onSave={(d) => create.mutate({ spaId: SPA_ID, ...d }, { onSuccess: () => setAdding(false) })}
+            />
+            {create.error && <p className="mt-3 text-[13px] text-[#d41d7f]">{create.error.message}</p>}
+          </section>
         )}
 
+        <div className="mb-6 flex flex-wrap items-center gap-4">
+          <input className={`${input} max-w-sm bg-white`} placeholder="Search treatments" value={query} onChange={(e) => setQuery(e.target.value)} />
+          {offCount > 0 && (
+            <label className="flex items-center gap-2 text-[13px] text-[#4a4547]">
+              <input type="checkbox" checked={showOff} onChange={(e) => setShowOff(e.target.checked)} className="accent-[#fe329c]" />
+              Show {offCount} switched-off treatments
+            </label>
+          )}
+        </div>
+
         {isLoading ? (
-          <p className="text-stone-400 text-sm">Loading treatments…</p>
+          <p className="text-[14px] text-[#8d8e8f]">Loading…</p>
+        ) : groups.length === 0 ? (
+          <p className="text-[14px] text-[#8d8e8f]">No treatments match.</p>
         ) : (
-          <div className="space-y-8">
-            {Object.entries(grouped).map(([category, items]) => (
-              <div key={category}>
-                <h3 className="text-base font-semibold text-stone-700 mb-3 flex items-center gap-2">
-                  <span>{CATEGORY_ICONS[category] ?? "💆"}</span>
-                  {category}
-                  <span className="text-xs text-stone-400 font-normal">({items?.length})</span>
-                </h3>
-                <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-                  <table className="w-full text-sm">
-                    <thead className="bg-stone-50 text-stone-500 text-xs uppercase tracking-wide">
-                      <tr>
-                        <th className="text-left px-6 py-3">Treatment</th>
-                        <th className="text-left px-6 py-3">Duration</th>
-                        <th className="text-left px-6 py-3">Price</th>
-                        <th className="text-left px-6 py-3">Status</th>
-                        <th className="px-6 py-3" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                      {items?.map((service) => (
-                        <tr key={service!.id} className="hover:bg-stone-50">
-                          {editingId === service!.id && editForm ? (
-                            <>
-                              <td className="px-6 py-3">
-                                <input
-                                  className="border border-stone-200 rounded px-2 py-1 text-sm w-full"
-                                  value={editForm.name}
-                                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                                />
-                              </td>
-                              <td className="px-6 py-3">
-                                <input
-                                  type="number"
-                                  className="border border-stone-200 rounded px-2 py-1 text-sm w-20"
-                                  value={editForm.durationMins}
-                                  onChange={(e) => setEditForm({ ...editForm, durationMins: Number(e.target.value) })}
-                                />
-                                <span className="text-stone-400 ml-1">min</span>
-                              </td>
-                              <td className="px-6 py-3">
-                                <span className="text-stone-500 mr-1">R</span>
-                                <input
-                                  type="number"
-                                  className="border border-stone-200 rounded px-2 py-1 text-sm w-20"
-                                  value={editForm.price}
-                                  onChange={(e) => setEditForm({ ...editForm, price: Number(e.target.value) })}
-                                />
-                              </td>
-                              <td className="px-6 py-3" />
-                              <td className="px-6 py-3 text-right">
-                                <button
-                                  onClick={() => {
-                                    updateService.mutate({ id: service!.id, ...editForm });
-                                    setEditingId(null);
-                                  }}
-                                  className="text-teal-600 hover:text-teal-800 font-medium mr-3"
-                                >
-                                  Save
-                                </button>
-                                <button onClick={() => setEditingId(null)} className="text-stone-400 hover:text-stone-600">
-                                  Cancel
-                                </button>
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td className="px-6 py-4">
-                                <p className="font-medium text-stone-800">{service!.name}</p>
-                                {service!.description && (
-                                  <p className="text-xs text-stone-400 mt-0.5">{service!.description}</p>
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-stone-600">{service!.durationMins} min</td>
-                              <td className="px-6 py-4 text-stone-800 font-medium">R {service!.price}</td>
-                              <td className="px-6 py-4">
-                                <button
-                                  onClick={() =>
-                                    updateService.mutate({
-                                      id: service!.id,
-                                      isActive: !service!.isActive,
-                                    })
-                                  }
-                                  className={`text-xs px-2 py-1 rounded-full font-medium ${
-                                    service!.isActive
-                                      ? "bg-teal-50 text-teal-700 hover:bg-red-50 hover:text-red-600"
-                                      : "bg-stone-100 text-stone-400 hover:bg-teal-50 hover:text-teal-600"
-                                  }`}
-                                >
-                                  {service!.isActive ? "Active" : "Inactive"}
-                                </button>
-                              </td>
-                              <td className="px-6 py-4 text-right">
-                                <button
-                                  onClick={() => {
-                                    setEditingId(service!.id);
-                                    setEditForm({
-                                      name: service!.name,
-                                      category: service!.category,
-                                      durationMins: service!.durationMins,
-                                      price: service!.price,
-                                      description: service!.description ?? "",
-                                    });
-                                  }}
-                                  className="text-teal-600 hover:text-teal-800 text-sm font-medium"
-                                >
-                                  Edit
-                                </button>
-                              </td>
-                            </>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          <div className="flex max-w-5xl flex-col gap-6">
+            {groups.map(([category, rows]) => (
+              <section key={category} className="rounded-sm border border-[#efdcd8] bg-white">
+                <header className="flex items-baseline justify-between border-b border-[#efdcd8] px-6 py-4">
+                  <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">{category}</h3>
+                  <span className="text-[12px] text-[#8d8e8f]">{rows.length}</span>
+                </header>
+                <ul className="divide-y divide-[#f3e6e3]">
+                  {rows.map((s) =>
+                    editingId === s.id ? (
+                      <li key={s.id} className="bg-[#fffafa] px-6 py-5">
+                        <TreatmentForm
+                          initial={{
+                            name: s.name,
+                            category: s.category,
+                            durationMins: s.durationMins,
+                            price: s.price,
+                            priceFrom: s.priceFrom,
+                            description: s.description ?? "",
+                            bookableDays: s.bookableDays,
+                          }}
+                          categories={categories}
+                          saving={update.isPending}
+                          submitLabel="Save changes"
+                          onCancel={() => setEditingId(null)}
+                          onSave={(d) => update.mutate({ id: s.id, ...d }, { onSuccess: () => setEditingId(null) })}
+                        />
+                      </li>
+                    ) : (
+                      <li key={s.id} className={`flex items-start gap-6 px-6 py-4 ${s.isActive ? "" : "opacity-50"}`}>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[15px] text-[#232122]">
+                            {s.name}
+                            {bookableDaysLabel(s.bookableDays) && (
+                              <span className="ml-2 rounded-sm bg-[#fff0f8] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-[#d41d7f]">
+                                {bookableDaysLabel(s.bookableDays)}
+                              </span>
+                            )}
+                          </p>
+                          {s.description && <p className="mt-1 text-[12px] leading-relaxed text-[#8d8e8f]">{s.description}</p>}
+                        </div>
+                        <div className="w-24 shrink-0 text-right text-[13px] text-[#4a4547]">{formatDuration(s.durationMins)}</div>
+                        <div className="w-28 shrink-0 text-right text-[14px] text-[#232122]">{formatPrice(s.price, s.priceFrom)}</div>
+                        <div className="flex w-40 shrink-0 justify-end gap-3">
+                          <button
+                            type="button"
+                            onClick={() => update.mutate({ id: s.id, isActive: !s.isActive })}
+                            className={`rounded-sm px-2 py-1 text-[11px] uppercase tracking-[0.1em] ${
+                              s.isActive ? "bg-[#f3f7f3] text-[#3f7a4a] hover:bg-[#fff0f8] hover:text-[#d41d7f]" : "bg-[#f1efee] text-[#8d8e8f] hover:text-[#232122]"
+                            }`}
+                            title={s.isActive ? "Click to take off the website" : "Click to put back on the website"}
+                          >
+                            {s.isActive ? "On menu" : "Off"}
+                          </button>
+                          <button type="button" onClick={() => { setEditingId(s.id); setAdding(false); }} className="text-[12px] uppercase tracking-[0.1em] text-[#d41d7f] hover:text-[#232122]">
+                            Edit
+                          </button>
+                        </div>
+                      </li>
+                    )
+                  )}
+                </ul>
+              </section>
             ))}
           </div>
         )}
