@@ -9,12 +9,12 @@ import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  confirmed: "bg-blue-100 text-blue-700",
-  completed: "bg-green-100 text-green-700",
-  no_show: "bg-red-100 text-red-500",
-  cancelled_by_client: "bg-rose-100 text-rose-500",
-  cancelled_by_spa: "bg-rose-100 text-rose-500",
+  pending: "bg-[#fbeeeb] text-[#a8655a]",
+  confirmed: "bg-[#232122] text-white",
+  completed: "bg-[#eef5ef] text-[#3f7a4a]",
+  no_show: "bg-[#fdf1e7] text-[#b45309]",
+  cancelled_by_client: "bg-[#f1efee] text-[#8d8e8f]",
+  cancelled_by_spa: "bg-[#f1efee] text-[#8d8e8f]",
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -118,7 +118,7 @@ export default function DashboardPage() {
                       <span className="text-xs text-[#8D8E8F]">
                         {new Date(apt.startAt).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}
                       </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[apt.status] ?? "bg-stone-100 text-stone-500"}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-sm font-medium ${STATUS_COLORS[apt.status] ?? "bg-stone-100 text-stone-500"}`}>
                         {apt.status.replace(/_/g, " ")}
                       </span>
                       {apt.status === "confirmed" && (

@@ -8,12 +8,12 @@ import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  pending: { label: "Pending", color: "#8D8E8F" },
-  confirmed: { label: "Confirmed", color: "#2563eb" },
-  completed: { label: "Completed", color: "#16a34a" },
-  no_show: { label: "No Show", color: "#dc2626" },
-  cancelled_by_client: { label: "Cancelled (Client)", color: "#d41d7f" },
-  cancelled_by_spa: { label: "Cancelled (Spa)", color: "#d41d7f" },
+  pending: { label: "To confirm", color: "#c98d82" },
+  confirmed: { label: "Confirmed", color: "#232122" },
+  completed: { label: "Completed", color: "#3f7a4a" },
+  no_show: { label: "No show", color: "#b45309" },
+  cancelled_by_client: { label: "Cancelled by client", color: "#8d8e8f" },
+  cancelled_by_spa: { label: "Cancelled by salon", color: "#8d8e8f" },
 };
 
 const STATUSES = ["", "pending", "confirmed", "completed", "no_show", "cancelled_by_client", "cancelled_by_spa"];
@@ -60,7 +60,12 @@ export default function BookingsPage() {
 
   const grouped: Record<string, typeof bookings> = {};
   if (bookings) {
-    for (const b of bookings) {
+    // Looking ahead (a "From" date is set): soonest first. Browsing everything: newest first.
+    const ordered = [...bookings].sort((a, b) => {
+      const diff = new Date(a.startAt).getTime() - new Date(b.startAt).getTime();
+      return from ? diff : -diff;
+    });
+    for (const b of ordered) {
       const day = new Date(b.startAt).toLocaleDateString("en-ZA", {
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
@@ -164,7 +169,7 @@ export default function BookingsPage() {
 
                         return (
                           <tr key={booking.id} className={`border-b border-[#efdcd8] last:border-0 ${i % 2 === 0 ? "" : "bg-[#faf6f5]/30"}`}>
-                            <td className="px-4 py-3 font-mono text-xs text-black">{time}</td>
+                            <td className="px-4 py-3 text-[14px] tabular-nums text-black">{time}</td>
                             <td className="px-4 py-3">
                               <div className="font-medium text-black">{booking.client?.name ?? "Unknown"}</div>
                               <div className="text-xs text-[#8D8E8F]">{booking.client?.email}</div>
@@ -187,7 +192,7 @@ export default function BookingsPage() {
                                 {booking.status === "pending" && (
                                   <button
                                     onClick={() => handleAction(booking.id, "confirmed", booking.client?.name ?? "")}
-                                    className="text-xs px-2 py-1 bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                                    className="rounded-sm bg-[#232122] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
                                   >
                                     Confirm
                                   </button>
@@ -195,8 +200,7 @@ export default function BookingsPage() {
                                 {["pending", "confirmed"].includes(booking.status) && (
                                   <button
                                     onClick={() => handleAction(booking.id, "completed", booking.client?.name ?? "")}
-                                    className="text-xs px-2 py-1 text-white hover:opacity-90 transition-opacity"
-                                    style={{ background: "#16a34a" }}
+                                    className="rounded-sm bg-[#fe329c] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
                                   >
                                     Complete ✓
                                   </button>
@@ -204,16 +208,15 @@ export default function BookingsPage() {
                                 {isActive && (
                                   <button
                                     onClick={() => handleAction(booking.id, "no_show", booking.client?.name ?? "")}
-                                    className="text-xs px-2 py-1 bg-amber-500 text-white hover:bg-amber-600 transition-colors"
+                                    className="rounded-sm border border-[#efdcd8] px-2.5 py-1 text-xs text-[#4a4547] transition-colors hover:border-[#232122]"
                                   >
-                                    No Show
+                                    No show
                                   </button>
                                 )}
                                 {isActive && (
                                   <button
                                     onClick={() => handleAction(booking.id, "cancelled_by_spa", booking.client?.name ?? "")}
-                                    className="text-xs px-2 py-1 text-white hover:opacity-90 transition-opacity"
-                                    style={{ background: "#d41d7f" }}
+                                    className="rounded-sm px-2 py-1 text-xs text-[#8d8e8f] underline-offset-2 transition-colors hover:text-[#d41d7f] hover:underline"
                                   >
                                     Cancel
                                   </button>

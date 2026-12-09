@@ -256,3 +256,10 @@ describe("therapist privacy", () => {
     }
   });
 });
+
+describe("menu notes", () => {
+  it("only the salon's admins can change a category note", async () => {
+    await expect(anonCaller().services.setNote({ spaId, category: "Waxing", note: "x" })).rejects.toThrow();
+    await expect(clientCaller((await makeClient()).user.id).services.setNote({ spaId, category: "Waxing", note: "x" })).rejects.toThrow();
+  });
+});

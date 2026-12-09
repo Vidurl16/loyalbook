@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MENU_CATEGORIES, bookableDaysLabel, bookableOn, sortMenu } from "../menu";
+import { MENU_CATEGORIES, categoryNotesFromSettings, bookableDaysLabel, bookableOn, sortMenu } from "../menu";
 import { VIVACIOUS_MENU } from "../../../prisma/data/vivacious-menu";
 import { mergeSlots } from "../../components/booking/TimeStep";
 
@@ -59,5 +59,16 @@ describe("any-therapist slots", () => {
     const b = { workingHours: { mon: { open: "10:00", close: "12:00" } }, booked: [] };
     const hours = mergeSlots(monday, [a, b], 60, early).map((s) => new Date(s).getHours() + new Date(s).getMinutes() / 60);
     expect(hours).toEqual([10, 10.5, 11]);
+  });
+});
+
+describe("category notes", () => {
+  it("uses the owner's edits over the defaults, and an empty edit hides a note", () => {
+    const notes = categoryNotesFromSettings({ categoryNotes: { Waxing: "Gents add R120.", Nails: "  ", "New Category": "Hello" } });
+    expect(notes.Waxing).toBe("Gents add R120.");
+    expect(notes.Nails).toBeUndefined();
+    expect(notes["New Category"]).toBe("Hello");
+    expect(notes["Laser Hair Removal"]).toMatch(/Cutera/);
+    expect(categoryNotesFromSettings(null)["Laser Hair Removal"]).toMatch(/Cutera/);
   });
 });

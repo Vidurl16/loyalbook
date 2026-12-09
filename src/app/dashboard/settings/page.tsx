@@ -134,7 +134,7 @@ function SettingsForm({ spa }: { spa: Spa }) {
 
             <Section
               title="Opening hours"
-              hint="Clients can book any time the salon is open. Shown on the website too. Therapists you add later get their own hours on the Team page."
+              hint="Clients can book any time the salon is open. Shown on the website too. Therapists you add later get their own hours on the Therapists page."
             >
               {DAYS.map(([key, name]) => {
                 const day = hours[key];
