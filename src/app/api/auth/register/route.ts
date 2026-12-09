@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { canClaimSalonAccount } from "@/lib/claim";
 
 export async function POST(req: Request) {
   try {
@@ -10,8 +11,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Name, email and password are required." }, { status: 400 });
     }
 
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, role: true, phone: true, passwordHash: true, _count: { select: { accounts: true } } },
+    });
     if (existing) {
+      // A client the salon added when booking them by phone can take over that account (and its
+      // bookings and points) by joining with the same email AND the same phone number.
+      if (canClaimSalonAccount(existing, phone)) {
+        const optedIn = marketingOptIn === true;
+        await prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            passwordHash: await bcrypt.hash(password, 12),
+            marketingOptIn: optedIn,
+            marketingOptInAt: optedIn ? new Date() : null,
+          },
+        });
+        return NextResponse.json({ id: existing.id }, { status: 201 });
+      }
       return NextResponse.json({ error: "Email already in use." }, { status: 400 });
     }
 

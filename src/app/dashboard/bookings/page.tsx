@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { trpc } from "@/lib/trpc";
 import { formatPrice } from "@/lib/format";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
@@ -80,8 +81,18 @@ export default function BookingsPage() {
 
       <main className="flex-1 p-8 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-2xl font-semibold tracking-wide text-black mb-1">Bookings</h1>
-          <p className="text-sm text-[#8D8E8F] mb-6">Manage all appointments and update their status</p>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-[28px] text-[#232122]">Bookings</h2>
+              <p className="mt-1 text-[13px] text-[#8d8e8f]">Confirm, complete or cancel appointments.</p>
+            </div>
+            <Link
+              href="/dashboard/bookings/new"
+              className="rounded-sm bg-[#232122] px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#d41d7f]"
+            >
+              + New booking
+            </Link>
+          </div>
 
           {/* Filters */}
           <div className="bg-white border border-[#efdcd8] p-4 mb-6 flex flex-wrap gap-4 items-end">

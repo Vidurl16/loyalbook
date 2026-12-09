@@ -1,69 +1,101 @@
 "use client";
 
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
-import { trpc } from "@/lib/trpc";
 import { useState } from "react";
+import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
+import { DeleteButton, PageHeader, PublishToggle, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
+import { trpc } from "@/lib/trpc";
+import { formatPrice } from "@/lib/format";
 
 const LOCATION_ID = process.env.NEXT_PUBLIC_LOCATION_ID!;
-
 
 const empty = { category: "", title: "", therapist: "", price: 0, durationMins: 0, description: "", imageUrl: "" };
 
 export default function GalleryAdminPage() {
   const utils = trpc.useUtils();
-  const { data: items } = trpc.gallery.adminList.useQuery({ locationId: LOCATION_ID });
+  const { data: items, isLoading } = trpc.gallery.adminList.useQuery({ locationId: LOCATION_ID });
   const [form, setForm] = useState(empty);
 
   const invalidate = () => utils.gallery.adminList.invalidate();
   const create = trpc.gallery.create.useMutation({ onSuccess: () => { invalidate(); setForm(empty); } });
   const update = trpc.gallery.update.useMutation({ onSuccess: invalidate });
   const del = trpc.gallery.delete.useMutation({ onSuccess: invalidate });
+  const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [k]: k === "price" ? Number(e.target.value) : e.target.value }));
 
   return (
-    <div className="min-h-screen flex" style={{ background: "#faf6f5" }}>
+    <div className="flex min-h-screen bg-[#faf6f5]">
       <DashboardSidebar />
+      <main className="flex-1 overflow-auto p-8">
+        <PageHeader title="Gallery" lede="The photos on the website's Gallery page. Only published photos are shown." />
 
-      <main className="flex-1 p-8 max-w-4xl">
-        <h1 className="font-display text-2xl font-bold text-stone-900 mb-2">Gallery</h1>
-        <p className="text-stone-400 text-sm mb-8">Curate the lookbook clients see. Only published items appear on the site.</p>
-
-        {/* Add form */}
-        <form
-          className="bg-white rounded-2xl border border-stone-100 p-6 mb-8 grid grid-cols-2 gap-4"
-          onSubmit={(e) => { e.preventDefault(); create.mutate({ locationId: LOCATION_ID, ...form, imageUrl: form.imageUrl || undefined }); }}
-        >
-          <div className="col-span-2"><ImageUpload folder="gallery" value={form.imageUrl} onUploaded={(url) => setForm((f) => ({ ...f, imageUrl: url }))} label="Photo" /></div>
-          <input required placeholder="Title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className="border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-teal-500" />
-          <input placeholder="Category" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} className="border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-teal-500" />
-          <input placeholder="Therapist" value={form.therapist} onChange={(e) => setForm((f) => ({ ...f, therapist: e.target.value }))} className="border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-teal-500" />
-          <input type="number" placeholder="Price (R)" value={form.price || ""} onChange={(e) => setForm((f) => ({ ...f, price: Number(e.target.value) }))} className="border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-teal-500" />
-          <button type="submit" disabled={create.isPending} className="col-span-2 py-3 text-sm font-semibold text-white rounded-lg disabled:opacity-40" style={{ background: "#232122" }}>
-            {create.isPending ? "Adding…" : "Add to gallery"}
-          </button>
-        </form>
-
-        {/* List */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {items?.map((it) => (
-            <div key={it.id} className="bg-white rounded-2xl border border-stone-100 overflow-hidden">
-              <div className="h-32 bg-stone-100">
-                {it.imageUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.imageUrl} alt={it.title} className="w-full h-full object-cover" />}
-              </div>
-              <div className="p-3">
-                <div className="font-medium text-stone-900 text-sm truncate">{it.title}</div>
-                <div className="text-xs text-stone-400 mb-2">{it.category}</div>
-                <div className="flex items-center justify-between">
-                  <button onClick={() => update.mutate({ id: it.id, isPublished: !it.isPublished })} className={`text-xs font-medium ${it.isPublished ? "text-teal-700" : "text-stone-400"}`}>
-                    {it.isPublished ? "● Published" : "○ Hidden"}
-                  </button>
-                  <button onClick={() => del.mutate({ id: it.id })} className="text-xs text-red-500 hover:text-red-700">Delete</button>
+        <div className="flex max-w-4xl flex-col gap-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              create.mutate({ locationId: LOCATION_ID, ...form, imageUrl: form.imageUrl || undefined });
+            }}
+          >
+            <Section title="Add a photo" hint="Upload the photo, give it a title, and it goes live straight away.">
+              <ImageUpload folder="gallery" value={form.imageUrl} onUploaded={(url) => setForm((f) => ({ ...f, imageUrl: url }))} label="Photo" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls} htmlFor="g-title">Title</label>
+                  <input id="g-title" required value={form.title} onChange={set("title")} placeholder="e.g. Gel overlay with French tips" className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls} htmlFor="g-cat">Category</label>
+                  <input id="g-cat" value={form.category} onChange={set("category")} placeholder="e.g. Nails" className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls} htmlFor="g-ther">Therapist (optional)</label>
+                  <input id="g-ther" value={form.therapist} onChange={set("therapist")} className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls} htmlFor="g-price">Price in Rand (optional)</label>
+                  <input id="g-price" type="number" min={0} value={form.price || ""} onChange={set("price")} className={inputCls} />
                 </div>
               </div>
-            </div>
-          ))}
+              <div>
+                <button type="submit" disabled={create.isPending || !form.title.trim()} className={primaryBtn}>
+                  {create.isPending ? "Adding…" : "Add to gallery"}
+                </button>
+                {create.error && <p className="mt-2 text-[13px] text-[#b45309]">{create.error.message}</p>}
+              </div>
+            </Section>
+          </form>
+
+          <Section title={`Photos${items ? ` (${items.length})` : ""}`} hint="Click Published to hide a photo without deleting it.">
+            {isLoading ? (
+              <p className="text-[13px] text-[#8d8e8f]">Loading…</p>
+            ) : items?.length === 0 ? (
+              <p className="text-[13px] text-[#8d8e8f]">No photos yet. Add your first one above.</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                {items?.map((it) => (
+                  <div key={it.id} className={`overflow-hidden rounded-sm border border-[#efdcd8] ${it.isPublished ? "" : "opacity-60"}`}>
+                    <div className="aspect-[4/3] bg-[#faf6f5]">
+                      {it.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={it.imageUrl} alt={it.title} className="h-full w-full object-cover" />
+                      )}
+                    </div>
+                    <div className="p-3">
+                      <p className="truncate text-[14px] text-[#232122]">{it.title}</p>
+                      <p className="mb-3 truncate text-[12px] text-[#8d8e8f]">
+                        {[it.category, it.therapist, it.price ? formatPrice(it.price) : ""].filter(Boolean).join(" · ") || " "}
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <PublishToggle published={it.isPublished} onToggle={() => update.mutate({ id: it.id, isPublished: !it.isPublished })} />
+                        <DeleteButton what="photo" onDelete={() => del.mutate({ id: it.id })} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Section>
         </div>
-        {items?.length === 0 && <p className="text-stone-400 text-sm">No gallery items yet.</p>}
       </main>
     </div>
   );

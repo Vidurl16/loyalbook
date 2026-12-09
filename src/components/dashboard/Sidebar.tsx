@@ -57,7 +57,7 @@ export function DashboardSidebar() {
         })}
       </nav>
       <div className="border-t border-white/10 p-4">
-        <Link href="/book" className="flex w-full items-center justify-center rounded-sm bg-[#d41d7f] py-2.5 text-[12px] uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90">
+        <Link href="/dashboard/bookings/new" className="flex w-full items-center justify-center rounded-sm bg-[#d41d7f] py-2.5 text-[12px] uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90">
           + New booking
         </Link>
         <div className="mt-3 truncate text-[12px] text-white/40">{session?.user?.name ?? "Staff"}</div>

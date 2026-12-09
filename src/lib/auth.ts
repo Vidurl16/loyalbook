@@ -3,6 +3,7 @@ import type { Adapter } from "next-auth/adapters";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
+import { googleSignInEnabled } from "@/lib/googleAuth";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
@@ -31,11 +32,11 @@ const providers: NextAuthOptions["providers"] = [
 ];
 
 // Only enable Google OAuth when credentials are configured
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+if (googleSignInEnabled()) {
   providers.unshift(
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     })
   );
 }

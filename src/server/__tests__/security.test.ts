@@ -240,6 +240,46 @@ describe("booking rules are enforced on the server", () => {
   });
 });
 
+describe("salon books on a client's behalf", () => {
+  it("only the salon can book for someone else", async () => {
+    const { user } = await makeClient();
+    const other = await makeClient();
+    const at = weekdayAt10(50);
+    const input = { spaId, clientId: other.user.id, serviceId, startAt: at.toISOString() };
+    await expect(anonCaller().appointments.adminCreate(input)).rejects.toThrow();
+    await expect(clientCaller(user.id).appointments.adminCreate(input)).rejects.toThrow();
+    const appt = await staffCaller(user.id).appointments.adminCreate(input);
+    expect(appt.clientId).toBe(other.user.id);
+    expect(appt.status).toBe("confirmed");
+    await expect(staffCaller(user.id).appointments.adminCreate(input)).rejects.toThrow(/already has a booking/);
+  });
+
+  it("adds a new client with a points account, and won't duplicate an email", async () => {
+    const ownerId = (await prisma.user.findFirst({ where: { role: "owner" } }))!.id;
+    const email = `${uid("walkin")}@test.local`;
+    const at = weekdayAt10(51);
+    const appt = await ownerCaller(ownerId).appointments.adminCreate({
+      spaId, serviceId, startAt: at.toISOString(),
+      newClient: { name: "Phone Client", phone: "082 123 4567", email },
+    });
+    const client = await prisma.user.findUniqueOrThrow({ where: { id: appt.clientId }, include: { loyaltyAccount: true } });
+    expect(client).toMatchObject({ name: "Phone Client", email, role: "client", passwordHash: null, spaId });
+    expect(client.loyaltyAccount).not.toBeNull();
+    await expect(
+      ownerCaller(ownerId).appointments.adminCreate({
+        spaId, serviceId, startAt: weekdayAt10(52).toISOString(), newClient: { name: "Again", phone: "0820000000", email },
+      })
+    ).rejects.toThrow(/already exists/);
+  });
+
+  it("can't book a staff member or owner as the client", async () => {
+    const ownerId = (await prisma.user.findFirst({ where: { role: "owner" } }))!.id;
+    await expect(
+      ownerCaller(ownerId).appointments.adminCreate({ spaId, clientId: ownerId, serviceId, startAt: weekdayAt10(53).toISOString() })
+    ).rejects.toThrow(/couldn't be found/);
+  });
+});
+
 describe("therapist privacy", () => {
   it("the public therapist list hides email addresses; the salon's admins still see them", async () => {
     const email = `${uid("t")}@test.local`;

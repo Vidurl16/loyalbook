@@ -101,7 +101,7 @@ export default function DashboardPage() {
               <div className="text-center py-10">
                 <div className="text-3xl mb-2">🌸</div>
                 <p className="text-[#8D8E8F] text-sm">No treatments scheduled for today.</p>
-                <Link href="/book" className="inline-block mt-3 text-sm hover:underline" style={{ color: "#d41d7f" }}>+ Add booking</Link>
+                <Link href="/dashboard/bookings/new" className="inline-block mt-3 text-sm hover:underline" style={{ color: "#d41d7f" }}>+ Add booking</Link>
               </div>
             ) : (
               <div className="space-y-2">
