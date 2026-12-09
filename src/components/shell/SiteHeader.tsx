@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { brand } from "@/lib/brand";
@@ -22,9 +23,21 @@ export function SiteHeader({ minimal = false, hasTeam = true }: { minimal?: bool
   const pathname = usePathname();
   const { data: session } = useSession();
   const firstName = session?.user?.name?.split(" ")[0];
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-500 ease-out-soft ${
+        scrolled ? "border-hairline/60 bg-paper/92 shadow-[0_8px_30px_-12px_rgba(35,33,34,0.18)]" : "border-hairline bg-paper/95"
+      }`}
+    >
       <div aria-hidden className="flex h-[3px]">
         <span className="flex-1 bg-pink" />
         <span className="flex-1 bg-blush" />

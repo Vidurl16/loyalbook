@@ -101,14 +101,13 @@ export function TreatmentStep({
           <CardListSkeleton rows={6} />
         </div>
       ) : browsingAll ? (
-        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {overview.map((c, i) => (
+        <div data-reveal-stagger className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {overview.map((c) => (
             <button
               key={c.name}
               type="button"
               onClick={() => setCategory(c.name)}
-              className="card-interactive rise flex flex-col justify-between gap-6 p-5 text-left"
-              style={{ "--i": i } as React.CSSProperties}
+              className="card-interactive flex flex-col justify-between gap-6 p-5 text-left"
             >
               <span className="font-display text-[19px] leading-tight text-ink">{c.name}</span>
               <span className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.18em]">
@@ -123,7 +122,7 @@ export function TreatmentStep({
       ) : (
         <div className="mt-2 flex flex-col gap-8">
           {groups.map(([name, rows]) => (
-            <div key={name}>
+            <div key={name} data-reveal>
               <div className="mb-3">
                 <div className="flex items-baseline justify-between">
                   <h2 className="font-display text-[22px] text-ink">{name}</h2>
