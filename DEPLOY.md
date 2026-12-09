@@ -58,6 +58,10 @@ The win-back cron is scheduled weekly in `vercel.json`.
 1. Create the Supabase project and copy `DATABASE_URL`.
 2. Set all env vars in Vercel.
 3. `vercel.json` build runs `prisma migrate deploy` automatically.
+   Migrations use a direct database connection: `DIRECT_URL` if set, otherwise the Neon URL
+   without `-pooler` (`prisma.config.ts`). Through the pooler, Postgres advisory locks can stick
+   and every build fails with P1002, so the build also sets `PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1`.
+   Production builds run one at a time, so the lock isn't needed there.
 4. Seed the salon's Spa/Location/services, then set the `*_SPA_ID` / `*_LOCATION_ID` vars.
 
 ## Viv-a-cious treatment menu

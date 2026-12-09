@@ -3,12 +3,23 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+/**
+ * The Prisma CLI (migrations) needs a direct database connection. Through Neon's pooled host
+ * (`ep-…-pooler.…neon.tech`) Postgres advisory locks can be taken on one pooled connection and never
+ * released, which then blocks every later `prisma migrate deploy` (error P1002). Use `DIRECT_URL`
+ * when set, otherwise the same Neon URL without `-pooler`. The app itself keeps using DATABASE_URL.
+ */
+export function migrationUrl(env: NodeJS.ProcessEnv = process.env) {
+  if (env.DIRECT_URL) return env.DIRECT_URL;
+  return env.DATABASE_URL?.replace(/(@ep-[a-z0-9-]+?)-pooler\.([a-z0-9-]+\.aws\.neon\.tech)/, "$1.$2");
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: migrationUrl(),
   },
 });
