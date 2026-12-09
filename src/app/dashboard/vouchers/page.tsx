@@ -1,9 +1,10 @@
 "use client";
 
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
-import { trpc } from "@/lib/trpc";
 import { useState } from "react";
-
+import { DashboardSidebar } from "@/components/dashboard/Sidebar";
+import { PageHeader, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
+import { trpc } from "@/lib/trpc";
+import { formatRand } from "@/lib/format";
 
 type Lookup = {
   usable: boolean;
@@ -11,78 +12,89 @@ type Lookup = {
   voucher: { id: string; code: string; discountValue: number; status: string; client: { name: string | null } };
 };
 
+const STATUS: Record<string, string> = { active: "Ready to use", redeemed: "Already used", expired: "Expired", void: "Cancelled" };
+
 export default function VouchersPage() {
   const utils = trpc.useUtils();
   const [code, setCode] = useState("");
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [error, setError] = useState("");
   const [applied, setApplied] = useState(false);
+  const [checking, setChecking] = useState(false);
 
   const apply = trpc.loyalty.applyVoucherCode.useMutation({
     onSuccess: () => { setApplied(true); setError(""); },
     onError: (e) => setError(e.message),
   });
 
-  async function check() {
-    setError(""); setLookup(null); setApplied(false);
+  async function check(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError(""); setLookup(null); setApplied(false); setChecking(true);
     try {
-      const res = await utils.loyalty.validateVoucherCode.fetch({ code });
+      const res = await utils.loyalty.validateVoucherCode.fetch({ code: code.trim() });
       setLookup(res as Lookup);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Not found.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Voucher not found.");
+    } finally {
+      setChecking(false);
     }
   }
 
+  const value = lookup ? formatRand(lookup.voucher.discountValue) : "";
+
   return (
-    <div className="min-h-screen flex" style={{ background: "#faf6f5" }}>
+    <div className="flex min-h-screen bg-[#faf6f5]">
       <DashboardSidebar />
+      <main className="flex-1 overflow-auto p-8">
+        <PageHeader title="Vouchers" lede="When a client pays with a loyalty voucher, check the code here, then take the amount off their bill." />
 
-      <main className="flex-1 p-8 max-w-xl">
-        <h1 className="font-display text-2xl font-bold text-stone-900 mb-2">Redeem a Voucher</h1>
-        <p className="text-stone-400 text-sm mb-8">Enter a client&apos;s voucher code at the till to confirm and apply the discount.</p>
-
-        <div className="bg-white rounded-2xl border border-stone-100 p-8">
-          <label className="block text-sm font-medium text-stone-700 mb-1">Voucher code</label>
-          <div className="flex gap-2">
-            <input
-              value={code}
-              onChange={(e) => { setCode(e.target.value.toUpperCase()); setLookup(null); setApplied(false); }}
-              placeholder="VIV-XXXX-XXXX"
-              className="flex-1 border border-stone-200 rounded-lg px-4 py-3 font-mono tracking-wider text-stone-900 outline-none focus:border-teal-500"
-            />
-            <button onClick={check} disabled={code.length < 3} className="px-5 py-3 text-sm font-semibold text-white rounded-lg disabled:opacity-40" style={{ background: "#232122" }}>
-              Check
-            </button>
-          </div>
-
-          {error && <div className="mt-4 text-sm text-red-600">{error}</div>}
-
-          {lookup && (
-            <div className="mt-6 border-t border-stone-100 pt-6">
-              <div className="flex items-baseline justify-between mb-2">
-                <span className="text-3xl font-display font-bold text-stone-900">R{lookup.voucher.discountValue} off</span>
-                <span className={`text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded ${lookup.usable ? "bg-teal-50 text-teal-700" : "bg-stone-100 text-stone-500"}`}>
-                  {lookup.voucher.status}
-                </span>
-              </div>
-              <p className="text-sm text-stone-500 mb-4">Client: {lookup.voucher.client?.name ?? "—"}</p>
-
-              {applied ? (
-                <div className="text-sm font-semibold text-teal-700">✓ Applied — reduce the in-store total by R{lookup.voucher.discountValue}.</div>
-              ) : lookup.usable ? (
-                <button
-                  onClick={() => apply.mutate({ code })}
-                  disabled={apply.isPending}
-                  className="w-full py-3 text-sm font-semibold text-white rounded-lg disabled:opacity-50"
-                  style={{ background: "#232122" }}
-                >
-                  {apply.isPending ? "Applying…" : `Apply R${lookup.voucher.discountValue} discount`}
+        <div className="flex max-w-xl flex-col gap-6">
+          <Section title="Redeem a voucher" hint="The code is on the voucher in the client's account, e.g. VIV-AB12-CD34.">
+            <form onSubmit={check}>
+              <label className={labelCls} htmlFor="v-code">Voucher code</label>
+              <div className="flex gap-2">
+                <input
+                  id="v-code"
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value.toUpperCase()); setLookup(null); setApplied(false); setError(""); }}
+                  placeholder="VIV-XXXX-XXXX"
+                  autoComplete="off"
+                  className={`${inputCls} font-mono tracking-[0.12em]`}
+                />
+                <button type="submit" disabled={code.trim().length < 3 || checking} className={`${primaryBtn} shrink-0`}>
+                  {checking ? "Checking…" : "Check"}
                 </button>
-              ) : (
-                <div className="text-sm text-red-600">{lookup.reason}</div>
-              )}
-            </div>
-          )}
+              </div>
+            </form>
+
+            {error && <p className="text-[13px] text-[#b45309]">{error}</p>}
+
+            {lookup && (
+              <div className="border-t border-[#efdcd8] pt-5">
+                <div className="mb-1 flex items-baseline justify-between gap-4">
+                  <span className="font-display text-[32px] text-[#232122]">{value} off</span>
+                  <span
+                    className={`rounded-sm px-2 py-1 text-[10px] uppercase tracking-[0.12em] ${
+                      lookup.usable ? "bg-[#232122] text-white" : "border border-[#efdcd8] text-[#8d8e8f]"
+                    }`}
+                  >
+                    {STATUS[lookup.voucher.status] ?? lookup.voucher.status}
+                  </span>
+                </div>
+                <p className="mb-5 text-[13px] text-[#8d8e8f]">Client: {lookup.voucher.client?.name ?? "Unknown"}</p>
+
+                {applied ? (
+                  <p className="text-[14px] text-[#3f7a4a]">✓ Voucher used. Take {value} off the bill.</p>
+                ) : lookup.usable ? (
+                  <button type="button" onClick={() => apply.mutate({ code: code.trim() })} disabled={apply.isPending} className={primaryBtn}>
+                    {apply.isPending ? "Applying…" : `Use voucher · ${value} off`}
+                  </button>
+                ) : (
+                  <p className="text-[13px] text-[#b45309]">{lookup.reason}</p>
+                )}
+              </div>
+            )}
+          </Section>
         </div>
       </main>
     </div>

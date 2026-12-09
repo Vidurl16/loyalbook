@@ -70,3 +70,36 @@ bump `MENU_VERSION`. Run it against a local database with `npm run menu:sync`.
 
 Opening hours are set in Dashboard → Settings → Opening hours. Treatments nobody is trained for
 are booked against those hours and arrive unassigned, so bookings work before the team is set up.
+
+## Viv-a-cious go-live checklist (viv-a-cious.co.za)
+
+DNS for `viv-a-cious.co.za` is at Kenesis (`dns1/dns2.kenesispro.com`). Checked 9 Dec 2026:
+
+| Record | Now | Leave or change |
+|--------|-----|-----------------|
+| `@` A | `165.73.140.39` (old Kenesis website) | **Change** to the A record Vercel shows (usually `76.76.21.21`) |
+| `www` A | `165.73.140.39` | **Replace** with a CNAME to the value Vercel shows (usually `cname.vercel-dns.com`) |
+| `@` MX | `10 mail.viv-a-cious.co.za` | **Leave**: this is the salon's email |
+| `mail` A | `197.221.14.62` | **Leave**: the mail server, separate from the website |
+| `@` TXT | `v=spf1 mx a include:spf.host-h.net ?all` | Leave; extend for Resend below |
+
+1. Vercel → project **vivacious** → Settings → Domains: add `viv-a-cious.co.za` and
+   `www.viv-a-cious.co.za` (redirect `www` to the apex). Copy the records Vercel asks for.
+2. Kenesis DNS: change only the `@` and `www` web records above. Never touch MX or `mail`.
+3. Vercel env (Production): set `NEXTAUTH_URL=https://viv-a-cious.co.za`, then redeploy.
+4. Once Vercel shows the domain as valid, sign in at the new address to check.
+
+**Email (Resend)**, for marketing campaigns, the weekly win-back email and mystery-shopper
+invitations (the site sends no booking-confirmation emails today):
+
+1. resend.com → Domains → add `viv-a-cious.co.za`. Add the records it lists at Kenesis. They sit on
+   `resend._domainkey` and `send` (MX + TXT), so they don't clash with the salon's own MX.
+2. Vercel env (Production): `RESEND_API_KEY`, `EMAIL_FROM="Viv-a-cious <hello@viv-a-cious.co.za>"`,
+   `CRON_SECRET` (`openssl rand -base64 32`), optionally `WINBACK_DAYS`. Redeploy.
+
+**Google sign-in** is optional. The "Continue with Google" button only shows once
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Create an OAuth client in Google Cloud
+with redirect URI `https://viv-a-cious.co.za/api/auth/callback/google`.
+
+**Preview deployments** need the same `DATABASE_URL`-style variables in Vercel's *Preview*
+environment (ideally a separate database) or preview links will show no data.

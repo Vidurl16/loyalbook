@@ -22,6 +22,8 @@ Resend for email · Vitest.
   admin panel under `/dashboard` (owner + staff; `dashboard/layout.tsx` gates it).
 - `src/server/routers/` — tRPC routers. `ownerProcedure` for owner-only data (mystery shopper
   identities), `adminProcedure` for owner + staff, `protectedProcedure` for signed-in clients.
+- `src/server/booking.ts` — `bookSlot`, the one place a booking is validated and made (client's own booking and
+  the salon's "+ New booking" for a client). `src/server/bookingEmails.ts` sends the confirmation email.
 - `src/lib/points.ts` — all points maths (earning and voucher value). Use it; don't inline formulas.
 - `src/lib/format.ts` — `formatRand`, and `formatPrice` for treatment prices (0 = "Price on request").
 - `prisma/` — schema, migrations (`prisma migrate deploy` runs on build), `seed.ts`.

@@ -29,6 +29,7 @@ export const clientsRouter = router({
             OR: [
               { name: { contains: input.search, mode: "insensitive" } },
               { email: { contains: input.search, mode: "insensitive" } },
+              { phone: { contains: input.search } },
             ],
           }),
         },
