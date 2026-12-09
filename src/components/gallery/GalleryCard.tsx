@@ -16,15 +16,15 @@ export interface GalleryItemData {
   sortOrder: number;
 }
 
-export function GalleryCard({ item, index, onOpen }: { item: GalleryItemData; index: number; onOpen: () => void }) {
+export function GalleryCard({ item, onOpen }: { item: GalleryItemData; index?: number; onOpen: () => void }) {
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="card-interactive rise block w-full break-inside-avoid overflow-hidden text-left"
-      style={{ "--i": index } as React.CSSProperties}
+      data-reveal
+      className="card-interactive block w-full break-inside-avoid overflow-hidden text-left"
     >
-      <div className={`relative overflow-hidden ${item.isTall ? "aspect-[4/5]" : "aspect-square"}`}>
+      <div className={`photo-zoom relative overflow-hidden ${item.isTall ? "aspect-[4/5]" : "aspect-square"}`}>
         <GalleryImage src={item.imageUrl} alt={item.title} category={item.category} />
         <span className="absolute left-3 top-3 rounded-sm bg-paper/90 px-2 py-1 text-[9px] uppercase tracking-[0.2em] text-blush-deep backdrop-blur">
           {item.category}
@@ -34,7 +34,7 @@ export function GalleryCard({ item, index, onOpen }: { item: GalleryItemData; in
         <div className="font-display text-[16px] leading-tight text-ink">{item.title}</div>
         <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-muted">
           <span>{item.therapist}</span>
-          <span className="text-ink">{formatRand(item.price)}</span>
+          {item.price > 0 && <span className="text-ink">{formatRand(item.price)}</span>}
         </div>
       </div>
     </button>

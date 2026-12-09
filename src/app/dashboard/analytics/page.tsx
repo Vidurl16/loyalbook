@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
@@ -58,23 +57,21 @@ export default function AnalyticsPage() {
   const maxTherapistCount = therapists?.[0]?.count ?? 1;
 
   return (
-    <div className="min-h-screen flex bg-[#faf6f5]">
-      <DashboardSidebar />
-
-      <main className="flex-1 p-8 overflow-auto">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         {/* Header */}
-        <div className="flex items-start justify-between mb-8">
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-black" style={{ fontFamily: "Didot, Georgia, serif" }}>Analytics</h2>
-            <p className="text-[#8D8E8F] text-sm mt-1">Revenue, bookings & loyalty insights</p>
+            <h2 className="font-display text-[28px] text-[#232122]">Analytics</h2>
+            <p className="mt-1 text-[13px] text-[#8d8e8f]">Takings, bookings and loyalty at a glance.</p>
           </div>
           {/* Period selector */}
-          <div className="flex gap-1 bg-white border border-[#efdcd8] p-1">
+          <div className="grid grid-cols-4 gap-1 rounded-sm border border-[#efdcd8] bg-white p-1 md:flex">
             {(["day", "week", "month", "year"] as Period[]).map((p) => (
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className="px-4 py-1.5 text-sm font-semibold transition-colors"
+                className="rounded-sm px-3 py-2 text-[12px] uppercase tracking-[0.08em] transition-colors md:px-4"
                 style={period === p
                   ? { background: "#d41d7f", color: "#fff" }
                   : { color: "#4A4A4A", background: "transparent" }}
@@ -86,7 +83,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Top stat cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 mb-8">
           <StatCard label="Revenue" value={`R ${(revenue?.total ?? 0).toLocaleString()}`} sub={PERIOD_LABELS[period]} accent />
           <StatCard label="Completed" value={revenue?.count ?? 0} sub="Treatments" />
           <StatCard label="Avg per Visit" value={avgRevenue ? `R ${avgRevenue}` : "—"} sub="Revenue ÷ bookings" />
@@ -95,7 +92,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Row 2: Booking status + Points economy */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 mb-6">
           {/* Booking status breakdown */}
           <div className="bg-white border border-[#efdcd8] p-6">
             <h3 className="font-bold text-black text-sm uppercase tracking-widest mb-5">Booking Status — {PERIOD_LABELS[period]}</h3>
@@ -162,7 +159,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Row 3: Top treatments + Therapist performance */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
           {/* Top Treatments */}
           <div className="bg-white border border-[#efdcd8] p-6">
             <h3 className="font-bold text-black text-sm uppercase tracking-widest mb-5">Top Treatments (All Time)</h3>

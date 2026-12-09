@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { trpc } from "@/lib/trpc";
+import { trpc, type RouterOutputs } from "@/lib/trpc";
 import { formatPrice } from "@/lib/format";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
@@ -76,10 +75,9 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
+    <div>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -158,8 +156,13 @@ export default function BookingsPage() {
           ) : (
             Object.entries(grouped).map(([day, dayBookings]) => (
               <div key={day} className="mb-6">
-                <h2 className="text-xs font-semibold uppercase tracking-widest text-[#8D8E8F] mb-2">{day}</h2>
-                <div className="bg-white border border-[#efdcd8] overflow-hidden">
+                <h3 className="mb-2 text-[11px] uppercase tracking-[0.14em] text-[#8d8e8f]">{day}</h3>
+                <ul className="divide-y divide-[#efdcd8] rounded-sm border border-[#efdcd8] bg-white md:hidden">
+                  {dayBookings?.map((booking) => (
+                    <BookingCard key={booking.id} booking={booking} onAction={handleAction} />
+                  ))}
+                </ul>
+                <div className="hidden overflow-hidden border border-[#efdcd8] bg-white md:block">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-[#efdcd8] bg-[#faf6f5]">
@@ -175,7 +178,6 @@ export default function BookingsPage() {
                     <tbody>
                       {dayBookings?.map((booking, i) => {
                         const s = STATUS_LABELS[booking.status] ?? { label: booking.status, color: "#8D8E8F" };
-                        const isActive = ["pending", "confirmed"].includes(booking.status);
                         const time = new Date(booking.startAt).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" });
 
                         return (
@@ -199,40 +201,7 @@ export default function BookingsPage() {
                               </span>
                             </td>
                             <td className="px-4 py-3">
-                              <div className="flex gap-1.5 flex-wrap">
-                                {booking.status === "pending" && (
-                                  <button
-                                    onClick={() => handleAction(booking.id, "confirmed", booking.client?.name ?? "")}
-                                    className="rounded-sm bg-[#232122] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
-                                  >
-                                    Confirm
-                                  </button>
-                                )}
-                                {["pending", "confirmed"].includes(booking.status) && (
-                                  <button
-                                    onClick={() => handleAction(booking.id, "completed", booking.client?.name ?? "")}
-                                    className="rounded-sm bg-[#fe329c] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
-                                  >
-                                    Complete ✓
-                                  </button>
-                                )}
-                                {isActive && (
-                                  <button
-                                    onClick={() => handleAction(booking.id, "no_show", booking.client?.name ?? "")}
-                                    className="rounded-sm border border-[#efdcd8] px-2.5 py-1 text-xs text-[#4a4547] transition-colors hover:border-[#232122]"
-                                  >
-                                    No show
-                                  </button>
-                                )}
-                                {isActive && (
-                                  <button
-                                    onClick={() => handleAction(booking.id, "cancelled_by_spa", booking.client?.name ?? "")}
-                                    className="rounded-sm px-2 py-1 text-xs text-[#8d8e8f] underline-offset-2 transition-colors hover:text-[#d41d7f] hover:underline"
-                                  >
-                                    Cancel
-                                  </button>
-                                )}
-                              </div>
+                              <Actions booking={booking} onAction={handleAction} />
                             </td>
                           </tr>
                         );
@@ -278,5 +247,83 @@ export default function BookingsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+type Booking = RouterOutputs["appointments"]["listAll"][number];
+type OnAction = (id: string, status: string, name: string) => void;
+
+function Actions({ booking, onAction, large = false }: { booking: Booking; onAction: OnAction; large?: boolean }) {
+  const handleAction = onAction;
+  const isActive = ["pending", "confirmed"].includes(booking.status);
+  return (
+    <div className={`flex flex-wrap items-center ${large ? "gap-2 [&>button]:px-3.5 [&>button]:py-2 [&>button]:text-[13px]" : "gap-1.5"}`}>
+                                {booking.status === "pending" && (
+                                  <button
+                                    onClick={() => handleAction(booking.id, "confirmed", booking.client?.name ?? "")}
+                                    className="rounded-sm bg-[#232122] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
+                                  >
+                                    Confirm
+                                  </button>
+                                )}
+                                {["pending", "confirmed"].includes(booking.status) && (
+                                  <button
+                                    onClick={() => handleAction(booking.id, "completed", booking.client?.name ?? "")}
+                                    className="rounded-sm bg-[#fe329c] px-2.5 py-1 text-xs text-white transition-colors hover:bg-[#d41d7f]"
+                                  >
+                                    Complete ✓
+                                  </button>
+                                )}
+                                {isActive && (
+                                  <button
+                                    onClick={() => handleAction(booking.id, "no_show", booking.client?.name ?? "")}
+                                    className="rounded-sm border border-[#efdcd8] px-2.5 py-1 text-xs text-[#4a4547] transition-colors hover:border-[#232122]"
+                                  >
+                                    No show
+                                  </button>
+                                )}
+                                {isActive && (
+                                  <button
+                                    onClick={() => handleAction(booking.id, "cancelled_by_spa", booking.client?.name ?? "")}
+                                    className="rounded-sm px-2 py-1 text-xs text-[#8d8e8f] underline-offset-2 transition-colors hover:text-[#d41d7f] hover:underline"
+                                  >
+                                    Cancel
+                                  </button>
+                                )}
+    </div>
+  );
+}
+
+/** Phones: one card per booking, with the client's number to tap and call. */
+function BookingCard({ booking, onAction }: { booking: Booking; onAction: OnAction }) {
+  const s = STATUS_LABELS[booking.status] ?? { label: booking.status, color: "#8D8E8F" };
+  const time = new Date(booking.startAt).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" });
+  const phone = booking.client?.phone;
+  return (
+    <li className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-[22px] leading-none tabular-nums text-[#232122]">{time}</p>
+          <p className="mt-2 truncate text-[15px] text-[#232122]">{booking.client?.name ?? "Unknown"}</p>
+          {phone && (
+            <a href={`tel:${phone.replace(/\s/g, "")}`} className="text-[13px] text-[#d41d7f]">
+              {phone}
+            </a>
+          )}
+        </div>
+        <span className="shrink-0 rounded-sm px-2 py-0.5 text-[11px] text-white" style={{ background: s.color }}>
+          {s.label}
+        </span>
+      </div>
+      <p className="mt-2 text-[13px] text-[#232122]">{booking.service?.name}</p>
+      <p className="text-[12px] text-[#8d8e8f]">
+        {booking.service?.durationMins} min · {formatPrice(booking.service?.price)} · {booking.staff?.user?.name ?? "Unassigned"}
+      </p>
+      {["pending", "confirmed"].includes(booking.status) && (
+        <div className="mt-3">
+          <Actions booking={booking} onAction={onAction} large />
+        </div>
+      )}
+    </li>
   );
 }

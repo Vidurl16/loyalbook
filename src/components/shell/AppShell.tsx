@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { SiteHeader } from "./SiteHeader";
 import { TabBar } from "./TabBar";
+import { ScrollReveal } from "./ScrollReveal";
 
 const AUTH_ROUTES = ["/login", "/signup"];
 
@@ -20,6 +21,8 @@ export function AppShell({ children, footer, hasTeam }: { children: React.ReactN
         {children}
       </div>
       {!isAuth && footer}
+      {/* Re-mounted per page, so what's on screen when a page opens shows straight away. */}
+      <ScrollReveal key={pathname} />
       {!isAuth && <TabBar />}
     </div>
   );

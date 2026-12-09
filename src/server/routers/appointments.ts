@@ -44,7 +44,7 @@ export const appointmentsRouter = router({
           ...(input.clientId && { clientId: input.clientId }),
         },
         include: {
-          client: { select: { id: true, name: true, email: true } },
+          client: { select: { id: true, name: true, email: true, phone: true } },
           staff: { include: { user: { select: { name: true } } } },
           service: { select: { id: true, name: true, category: true, price: true, durationMins: true } },
         },

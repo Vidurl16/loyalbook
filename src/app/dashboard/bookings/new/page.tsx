@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { buildSlots, mergeSlots } from "@/components/booking/TimeStep";
 import { formatDayTime, formatDuration, formatPrice, formatTime } from "@/lib/format";
 import { bookableDaysLabel, bookableOn, groupByCategory } from "@/lib/menu";
@@ -21,7 +20,7 @@ const linkBtn = textBtn;
 
 function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-sm border border-[#efdcd8] bg-white p-6">
+    <section className="rounded-sm border border-[#efdcd8] bg-white p-4 md:p-6">
       <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">
         <span className="mr-2 text-[#c98d82]">{n}.</span>
         {title}
@@ -131,9 +130,8 @@ export default function NewBookingPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="mb-8">
           <Link href="/dashboard/bookings" className="text-[12px] uppercase tracking-[0.1em] text-[#8d8e8f] hover:text-[#232122]">
             ← Bookings
@@ -356,8 +354,8 @@ export default function NewBookingPage() {
             </Section>
 
             {create.error && <p className="text-[13px] text-[#b45309]">{create.error.message}</p>}
-            <div className="flex items-center gap-4">
-              <button type="button" disabled={!ready || create.isPending} onClick={book} className={primary}>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
+              <button type="button" disabled={!ready || create.isPending} onClick={book} className={`${primary} w-full py-3.5 md:w-auto md:py-2.5`}>
                 {create.isPending ? "Booking…" : at ? `Book for ${formatTime(at)}` : "Book appointment"}
               </button>
               {!ready && (

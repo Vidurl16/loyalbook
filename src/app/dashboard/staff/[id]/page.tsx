@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { formatPrice } from "@/lib/format";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
@@ -35,8 +34,7 @@ export default function TherapistDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen bg-[#faf6f5]">
-        <DashboardSidebar />
+      <div>
         <main className="flex-1 flex items-center justify-center text-[#8D8E8F]">Loading therapist data…</main>
       </div>
     );
@@ -44,8 +42,7 @@ export default function TherapistDetailPage() {
 
   if (!data) {
     return (
-      <div className="flex min-h-screen bg-[#faf6f5]">
-        <DashboardSidebar />
+      <div>
         <main className="flex-1 flex items-center justify-center text-[#8D8E8F]">Therapist not found.</main>
       </div>
     );
@@ -56,10 +53,9 @@ export default function TherapistDetailPage() {
     : 0;
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
+    <div>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="max-w-5xl mx-auto">
 
           {/* Header */}
@@ -184,14 +180,14 @@ export default function TherapistDetailPage() {
           </div>
 
           {/* Recent appointments */}
-          <div className="bg-white border border-[#efdcd8]">
+          <div className="overflow-x-auto bg-white border border-[#efdcd8]">
             <div className="px-5 py-4 border-b border-[#efdcd8]">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-[#8D8E8F]">Recent Appointments</h2>
             </div>
             {data.recentAppointments.length === 0 ? (
               <div className="px-5 py-8 text-center text-sm text-[#8D8E8F]">No appointments in this period.</div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b border-[#efdcd8] bg-[#faf6f5]/60">
                     <th className="text-left px-5 py-2.5 text-xs font-semibold text-[#8D8E8F] uppercase tracking-wider">Date & Time</th>

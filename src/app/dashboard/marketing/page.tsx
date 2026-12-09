@@ -1,11 +1,10 @@
 "use client";
 
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
+import { PageHeader, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
-
 
 export default function MarketingPage() {
   const { data: audience } = trpc.email.audienceCount.useQuery({ spaId: SPA_ID });
@@ -18,56 +17,37 @@ export default function MarketingPage() {
   });
 
   return (
-    <div className="min-h-screen flex" style={{ background: "#faf6f5" }}>
-      <DashboardSidebar />
-
-      <main className="flex-1 p-8 max-w-2xl">
-        <h1 className="font-display text-2xl font-bold text-stone-900 mb-2">Email Marketing</h1>
-        <p className="text-stone-400 text-sm mb-8">
-          Send a campaign to your {audience ?? 0} opted-in {audience === 1 ? "client" : "clients"}. Only clients who opted in receive it.
-        </p>
-
-        {result && (
-          <div className="mb-6 rounded-xl bg-teal-50 border border-teal-100 px-4 py-3 text-sm text-teal-800">
-            Campaign sent to {result.sent} of {result.recipients} clients.
-          </div>
-        )}
-
-        <form
-          className="bg-white rounded-2xl border border-stone-100 p-8 space-y-5"
-          onSubmit={(e) => { e.preventDefault(); send.mutate({ spaId: SPA_ID, subject, body }); }}
-        >
-          <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Subject</label>
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              required
-              placeholder="Easter Sunday special — 50% off nails"
-              className="w-full border border-stone-200 rounded-lg px-4 py-3 text-stone-900 outline-none focus:border-teal-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Message</label>
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              required
-              rows={7}
-              placeholder="Write your message… (basic HTML allowed)"
-              className="w-full border border-stone-200 rounded-lg px-4 py-3 text-stone-900 outline-none focus:border-teal-500"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={send.isPending || !subject || !body}
-            className="px-6 py-3 text-sm font-semibold text-white rounded-lg disabled:opacity-40"
-            style={{ background: "#232122" }}
-          >
-            {send.isPending ? "Sending…" : `Send to ${audience ?? 0} clients`}
-          </button>
-          {send.error && <div className="text-sm text-red-600">{send.error.message}</div>}
-        </form>
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
+        <PageHeader
+          title="Marketing"
+          lede={`Email an offer or news to the ${audience ?? 0} ${audience === 1 ? "client who has" : "clients who have"} agreed to hear from you.`}
+        />
+        <div className="flex max-w-2xl flex-col gap-6">
+          {result && (
+            <p className="rounded-sm border border-[#efdcd8] bg-white px-4 py-3 text-[14px] text-[#3f7a4a]">
+              ✓ Sent to {result.sent} of {result.recipients} clients.
+            </p>
+          )}
+          <form onSubmit={(e) => { e.preventDefault(); send.mutate({ spaId: SPA_ID, subject, body }); }}>
+            <Section title="New email" hint="Sent from the salon's email address. Clients can unsubscribe at any time.">
+              <div>
+                <label className={labelCls} htmlFor="m-subject">Subject</label>
+                <input id="m-subject" value={subject} onChange={(e) => setSubject(e.target.value)} required placeholder="e.g. 20% off gel nails this week" className={inputCls} />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="m-body">Message</label>
+                <textarea id="m-body" value={body} onChange={(e) => setBody(e.target.value)} required rows={8} placeholder="Write your message…" className={inputCls} />
+              </div>
+              <div>
+                <button type="submit" disabled={send.isPending || !subject || !body || !audience} className={primaryBtn}>
+                  {send.isPending ? "Sending…" : `Send to ${audience ?? 0} ${audience === 1 ? "client" : "clients"}`}
+                </button>
+                {send.error && <p className="mt-2 text-[13px] text-[#b45309]">{send.error.message}</p>}
+              </div>
+            </Section>
+          </form>
+        </div>
       </main>
     </div>
   );

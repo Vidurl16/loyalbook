@@ -44,13 +44,19 @@ export function GalleryDetail({ item, onClose }: { item: GalleryItemData; onClos
         <div className="flex flex-col p-6 md:p-8" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
           <p className="eyebrow">{item.category}</p>
           <h2 className="display-md mt-2">{item.title}</h2>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted">
-            {item.therapist} · {item.durationMins} min
-          </p>
+          {(item.therapist || item.durationMins > 0) && (
+            <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted">
+              {[item.therapist, item.durationMins > 0 ? `${item.durationMins} min` : ""].filter(Boolean).join(" · ")}
+            </p>
+          )}
           {item.description && <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{item.description}</p>}
           <div className="mt-auto pt-6">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-muted">From</div>
-            <div className="font-display text-[30px] text-ink">{formatRand(item.price)}</div>
+            {item.price > 0 && (
+              <>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-muted">From</div>
+                <div className="font-display text-[30px] text-ink">{formatRand(item.price)}</div>
+              </>
+            )}
             <Link href={`/book?category=${encodeURIComponent(item.category)}`} className="btn-primary mt-4 w-full">
               Book this look
             </Link>

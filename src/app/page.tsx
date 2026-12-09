@@ -79,14 +79,14 @@ export default async function HomePage() {
 
 function Hero({ profile }: { profile: SalonProfile }) {
   return (
-    <section className="container-x grid gap-10 py-10 md:min-h-[calc(100dvh-64px)] md:grid-cols-2 md:items-center md:py-16">
+    <section className="container-x grid gap-7 py-6 md:min-h-[calc(100dvh-64px)] md:grid-cols-2 md:items-center md:gap-10 md:py-16">
       <div className="order-2 md:order-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.logoUrl} alt={profile.name} className="mb-10 h-auto w-[200px] md:w-[240px]" />
-        <p className="eyebrow mb-5">{profile.address.split(",").slice(-2).join(" ·")}</p>
-        <h1 className="display-xl whitespace-pre-line">{profile.headline}</h1>
-        <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-soft">{profile.intro}</p>
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+        <img src={brand.logoUrl} alt={profile.name} className="hero-in mb-6 h-auto w-[150px] md:mb-10 md:w-[240px]" style={{ "--i": 0 } as React.CSSProperties} />
+        <p className="hero-in eyebrow mb-5" style={{ "--i": 1 } as React.CSSProperties}>{profile.address.split(",").slice(-2).join(" ·")}</p>
+        <h1 className="hero-in display-xl whitespace-pre-line" style={{ "--i": 2 } as React.CSSProperties}>{profile.headline}</h1>
+        <p className="hero-in mt-5 max-w-md text-[16px] leading-relaxed text-ink-soft md:mt-6" style={{ "--i": 3 } as React.CSSProperties}>{profile.intro}</p>
+        <div className="hero-in mt-7 flex flex-col gap-3 sm:flex-row md:mt-9" style={{ "--i": 4 } as React.CSSProperties}>
           <Link href="/book" className="btn-primary">
             Book a treatment
           </Link>
@@ -94,7 +94,7 @@ function Hero({ profile }: { profile: SalonProfile }) {
             See the gallery
           </Link>
         </div>
-        <p className="mt-7 text-[13px] text-muted">
+        <p className="hero-in mt-7 text-[13px] text-muted" style={{ "--i": 5 } as React.CSSProperties}>
           Members earn points on every visit.{" "}
           <Link href="/signup" className="text-pink-dark underline-offset-4 hover:underline">
             Join free
@@ -102,9 +102,11 @@ function Hero({ profile }: { profile: SalonProfile }) {
         </p>
       </div>
       <div className="order-1 md:order-2">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-shell md:aspect-[4/5]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profile.heroImageUrl} alt={`Hair by ${profile.name}`} className="h-full w-full object-cover" />
+        <div className="hero-image relative aspect-[5/4] overflow-hidden rounded-sm bg-shell md:aspect-[4/5]">
+          <div className="parallax h-full w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={profile.heroImageUrl} alt={`Hair by ${profile.name}`} className="h-full w-full object-cover" />
+          </div>
         </div>
       </div>
     </section>
@@ -115,10 +117,17 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
   return (
     <div className="mb-8 flex items-end justify-between gap-6">
       <div>
-        <p className="eyebrow mb-3">{eyebrow}</p>
-        <h2 className="display-lg">{title}</h2>
+        <p data-reveal="fade" className="eyebrow mb-3 flex items-center gap-3">
+          <span data-reveal="line" aria-hidden className="inline-block h-px w-8 bg-pink" />
+          {eyebrow}
+        </p>
+        <h2 data-reveal className="display-lg">{title}</h2>
       </div>
-      {action}
+      {action && (
+        <div data-reveal="fade" data-reveal-delay="200">
+          {action}
+        </div>
+      )}
     </div>
   );
 }
@@ -137,13 +146,12 @@ function Treatments({ categories }: { categories: CategorySummary[] }) {
             </Link>
           }
         />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-          {categories.map((c, i) => (
+        <div data-reveal-stagger className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {categories.map((c) => (
             <Link
               key={c.name}
               href={`/book?category=${encodeURIComponent(c.name)}`}
-              className="card-interactive rise flex flex-col justify-between gap-6 p-5"
-              style={{ "--i": i } as React.CSSProperties}
+              className="card-interactive flex flex-col justify-between gap-6 p-5"
             >
               <span className="font-display text-[20px] leading-tight text-ink">{c.name}</span>
               <span className="flex flex-col gap-1 text-[11px] uppercase tracking-[0.18em]">
@@ -163,13 +171,9 @@ function Team({ team }: { team: Awaited<ReturnType<typeof loadTeam>> }) {
   return (
     <section id="team" className="container-x scroll-mt-20 py-16 md:py-24">
       <SectionHeading eyebrow="The team" title="Choose who looks after you." />
-      <div className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0 lg:grid-cols-4">
-        {team.map((t, i) => (
-          <article
-            key={t.id}
-            className="card rise flex w-[260px] shrink-0 snap-start flex-col p-6 md:w-auto"
-            style={{ "--i": i } as React.CSSProperties}
-          >
+      <div data-reveal-stagger className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:px-0 lg:grid-cols-4">
+        {team.map((t) => (
+          <article key={t.id} className="card flex w-[260px] shrink-0 snap-start flex-col p-6 md:w-auto">
             <Avatar name={t.name} imageUrl={t.image} color={t.color} size="lg" />
             <h3 className="mt-5 font-display text-[22px] text-ink">{t.name}</h3>
             {t.specialities.length > 0 && (
@@ -191,9 +195,9 @@ function Reviews({ reviews }: { reviews: Awaited<ReturnType<typeof loadReviews>>
     <section className="border-t border-hairline bg-shell">
       <div className="container-x py-16 md:py-24">
         <SectionHeading eyebrow="Kind words" title="What clients say." />
-        <div className="grid gap-4 md:grid-cols-3">
-          {reviews.map((r, i) => (
-            <figure key={r.id} className="card rise flex flex-col p-6" style={{ "--i": i } as React.CSSProperties}>
+        <div data-reveal-stagger className="grid gap-4 md:grid-cols-3">
+          {reviews.map((r) => (
+            <figure key={r.id} className="card flex flex-col p-6">
               <Stars rating={r.rating} />
               <blockquote className="mt-4 font-display text-[19px] leading-snug text-ink">“{r.body}”</blockquote>
               <figcaption className="mt-auto pt-5 text-[11px] uppercase tracking-[0.18em] text-muted">
@@ -211,8 +215,8 @@ function Reviews({ reviews }: { reviews: Awaited<ReturnType<typeof loadReviews>>
 function MembersBand() {
   return (
     <section className="container-x py-16 md:py-24">
-      <div className="grid items-center gap-8 rounded-sm bg-ink px-7 py-12 text-paper md:grid-cols-[1.2fr_1fr] md:px-14 md:py-16">
-        <div>
+      <div data-reveal="image" className="grid items-center gap-8 rounded-sm bg-ink px-7 py-12 text-paper md:grid-cols-[1.2fr_1fr] md:px-14 md:py-16">
+        <div data-reveal data-reveal-delay="350">
           <p className="eyebrow mb-4 text-blush">Loyalty</p>
           <h2 className="font-display text-[clamp(28px,4vw,40px)] leading-[1.1]">
             Points on every visit.
@@ -224,7 +228,7 @@ function MembersBand() {
             code to show in the salon. No app to download.
           </p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
+        <div data-reveal data-reveal-delay="500" className="flex flex-col gap-3 sm:flex-row md:justify-end">
           <Link href="/signup" className="btn border-paper bg-paper text-ink hover:bg-blush hover:border-blush">
             Join free
           </Link>
@@ -244,8 +248,11 @@ function Visit({ profile }: { profile: SalonProfile }) {
   return (
     <section className="border-t border-hairline">
       <div className="container-x grid gap-10 py-16 md:grid-cols-2 md:py-24">
-        <div>
-          <p className="eyebrow mb-3">Visit</p>
+        <div data-reveal>
+          <p className="eyebrow mb-3 flex items-center gap-3">
+            <span data-reveal="line" aria-hidden className="inline-block h-px w-8 bg-pink" />
+            Visit
+          </p>
           <h2 className="display-lg">Find us in {suburb}.</h2>
           <address className="mt-6 whitespace-pre-line text-[16px] not-italic leading-relaxed text-ink-soft">
             {profile.address}
@@ -289,9 +296,11 @@ function Visit({ profile }: { profile: SalonProfile }) {
         <figure className="self-center">
           <div className="grid grid-cols-3 gap-2 md:gap-3">
             {SALON_PHOTOS.map((photo, i) => (
-              <div key={photo.src} className={`aspect-[3/4] overflow-hidden rounded-sm bg-shell ${i === 1 ? "md:translate-y-6" : ""}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src} alt={photo.alt} loading="lazy" className="h-full w-full object-cover" />
+              <div key={photo.src} className={`${i === 1 ? "md:translate-y-6" : ""}`}>
+                <div data-reveal="image" className="photo-zoom aspect-[3/4] overflow-hidden rounded-sm bg-shell">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo.src} alt={photo.alt} loading="lazy" className="h-full w-full object-cover" />
+                </div>
               </div>
             ))}
           </div>

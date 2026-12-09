@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { trpc } from "@/lib/trpc";
 import { formatRand } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/trpc";
@@ -70,9 +69,8 @@ export default function MysteryShopperAdminPage() {
   const rest = (visits.data ?? []).filter((v) => v.status !== "completed" && v.status !== "approved");
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="mb-8 max-w-4xl">
           <h2 className="font-display text-[28px] text-[#232122]">Secret Shopper</h2>
           <p className="mt-1 text-[13px] text-[#8d8e8f]">

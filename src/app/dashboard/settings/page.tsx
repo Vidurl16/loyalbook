@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import type { Spa } from "@prisma/client";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { trpc } from "@/lib/trpc";
 import { websiteFromSettings, type WebsiteSettings } from "@/lib/websiteSettings";
@@ -25,7 +24,7 @@ const label = "mb-2 block text-[11px] uppercase tracking-[0.1em] text-[#c98d82]"
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-sm border border-[#efdcd8] bg-white p-6">
+    <section className="rounded-sm border border-[#efdcd8] bg-white p-4 md:p-6">
       <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">{title}</h3>
       {hint && <p className="mt-1 text-[12px] text-[#8d8e8f]">{hint}</p>}
       <div className="mt-5 flex flex-col gap-4">{children}</div>
@@ -38,9 +37,8 @@ export default function SettingsPage() {
   const { data: spa, isLoading } = trpc.spa.get.useQuery({ spaId: SPA_ID }, { enabled: !!SPA_ID });
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="mb-8">
           <h2 className="font-display text-[28px] text-[#232122]">Settings</h2>
           <p className="mt-1 text-[13px] text-[#8d8e8f]">Everything clients see on the website is edited here, no developer needed.</p>
@@ -139,7 +137,7 @@ function SettingsForm({ spa }: { spa: Spa }) {
               {DAYS.map(([key, name]) => {
                 const day = hours[key];
                 return (
-                  <div key={key} className="grid grid-cols-[110px_1fr] items-center gap-4">
+                  <div key={key} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[110px_1fr] sm:gap-4">
                     <label className="flex items-center gap-2 text-[13px] text-[#232122]">
                       <input
                         type="checkbox"
@@ -152,13 +150,13 @@ function SettingsForm({ spa }: { spa: Spa }) {
                       {name}
                     </label>
                     {day ? (
-                      <div className="flex items-center gap-3">
-                        <input type="time" step={1800} className={`${input} max-w-[140px]`} value={day.open} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, open: e.target.value } }))} />
+                      <div className="flex items-center gap-3 pl-6 sm:pl-0">
+                        <input type="time" step={1800} className={`${input} min-w-0 flex-1 sm:max-w-[140px]`} value={day.open} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, open: e.target.value } }))} />
                         <span className="text-[#8d8e8f]">to</span>
-                        <input type="time" step={1800} className={`${input} max-w-[140px]`} value={day.close} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, close: e.target.value } }))} />
+                        <input type="time" step={1800} className={`${input} min-w-0 flex-1 sm:max-w-[140px]`} value={day.close} onChange={(e) => setHours((h) => ({ ...h, [key]: { ...day, close: e.target.value } }))} />
                       </div>
                     ) : (
-                      <span className="text-[13px] text-[#8d8e8f]">Closed</span>
+                      <span className="pl-6 text-[13px] text-[#8d8e8f] sm:pl-0">Closed</span>
                     )}
                   </div>
                 );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { PageHeader, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
 import { trpc } from "@/lib/trpc";
 import { formatRand } from "@/lib/format";
@@ -43,9 +42,8 @@ export default function VouchersPage() {
   const value = lookup ? formatRand(lookup.voucher.discountValue) : "";
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <PageHeader title="Vouchers" lede="When a client pays with a loyalty voucher, check the code here, then take the amount off their bill." />
 
         <div className="flex max-w-xl flex-col gap-6">

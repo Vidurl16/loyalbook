@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
 import { greeting } from "@/lib/format";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
@@ -52,11 +51,10 @@ export default function DashboardPage() {
   const remainingToday = (todayAppts?.length ?? 0) - completedToday;
 
   return (
-    <div className="min-h-screen flex bg-[#faf6f5]">
-      <DashboardSidebar />
+    <div>
 
       {/* Main */}
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-display text-[28px] text-[#232122]">
@@ -66,13 +64,13 @@ export default function DashboardPage() {
               {new Date().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
             </p>
           </div>
-          <Link href="/dashboard/analytics" className="text-sm font-semibold text-white px-5 py-2 hover:opacity-90 transition-opacity" style={{ background: "#d41d7f", borderRadius: 2 }}>
-            View Analytics →
+          <Link href="/dashboard/analytics" className="hidden rounded-sm bg-[#232122] px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#d41d7f] md:inline-block">
+            Analytics →
           </Link>
         </div>
 
         {/* Stat cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
           {[
             { label: "Treatments Today", value: todayAppts?.length ?? 0, sub: `${completedToday} completed · ${remainingToday} remaining`, icon: "🧖‍♀️" },
             { label: "Revenue This Month", value: `R${(revenue?.total ?? 0).toFixed(0)}`, sub: "From completed treatments", icon: "💰" },
