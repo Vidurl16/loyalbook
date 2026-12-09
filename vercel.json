@@ -1,5 +1,5 @@
 {
-  "buildCommand": "prisma generate && prisma migrate deploy && node node_modules/.bin/jiti scripts/sync-vivacious-menu.ts && next build",
+  "buildCommand": "prisma generate && PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 prisma migrate deploy && node node_modules/.bin/jiti scripts/sync-vivacious-menu.ts && next build",
   "framework": "nextjs",
   "crons": [
     {
