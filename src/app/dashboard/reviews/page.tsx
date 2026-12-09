@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { DeleteButton, PageHeader, PublishToggle, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
 import { trpc } from "@/lib/trpc";
@@ -23,9 +22,8 @@ export default function ReviewsAdminPage() {
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <PageHeader title="Reviews" lede="Add reviews clients have sent you (WhatsApp, Google, in person). Only published reviews show on the website." />
 
         <div className="flex max-w-3xl flex-col gap-6">

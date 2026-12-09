@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { trpc } from "@/lib/trpc";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { DAY_SHORT, MENU_CATEGORIES, bookableDaysLabel, groupByCategory } from "@/lib/menu";
@@ -119,7 +118,7 @@ function CategoryNote({ category, note, saving, onSave }: { category: string; no
   const [text, setText] = useState(note);
   if (editing)
     return (
-      <div className="border-b border-[#efdcd8] bg-[#fffafa] px-6 py-4">
+      <div className="border-b border-[#efdcd8] bg-[#fffafa] px-4 py-4 md:px-6">
         <label className={label}>Note under “{category}” on the menu</label>
         <textarea className={input} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Gents add R100. Leave empty for no note." autoFocus />
         <div className="mt-3 flex gap-2">
@@ -133,7 +132,7 @@ function CategoryNote({ category, note, saving, onSave }: { category: string; no
       </div>
     );
   return (
-    <div className="flex items-start justify-between gap-6 border-b border-[#efdcd8] bg-[#fdf9f8] px-6 py-3">
+    <div className="flex items-start justify-between gap-4 border-b border-[#efdcd8] bg-[#fdf9f8] px-4 py-3 md:gap-6 md:px-6">
       <p className={`text-[12px] leading-relaxed ${note ? "text-[#4a4547]" : "italic text-[#b9aeab]"}`}>{note || "No note under this category."}</p>
       <button type="button" onClick={() => { setText(note); setEditing(true); }} className="shrink-0 text-[11px] uppercase tracking-[0.1em] text-[#d41d7f] hover:text-[#232122]">
         {note ? "Edit note" : "Add note"}
@@ -172,9 +171,8 @@ export default function ServicesPage() {
   const offCount = (services ?? []).length - activeCount;
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-[28px] text-[#232122]">Treatment menu</h2>
@@ -220,7 +218,7 @@ export default function ServicesPage() {
           <div className="flex max-w-5xl flex-col gap-6">
             {groups.map(([category, rows]) => (
               <section key={category} className="rounded-sm border border-[#efdcd8] bg-white">
-                <header className="flex items-baseline justify-between border-b border-[#efdcd8] px-6 py-4">
+                <header className="flex items-baseline justify-between border-b border-[#efdcd8] px-4 py-4 md:px-6">
                   <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">{category}</h3>
                   <span className="text-[12px] text-[#8d8e8f]">{rows.length}</span>
                 </header>
@@ -233,7 +231,7 @@ export default function ServicesPage() {
                 <ul className="divide-y divide-[#f3e6e3]">
                   {rows.map((s) =>
                     editingId === s.id ? (
-                      <li key={s.id} className="bg-[#fffafa] px-6 py-5">
+                      <li key={s.id} className="bg-[#fffafa] px-4 py-5 md:px-6">
                         <TreatmentForm
                           initial={{
                             name: s.name,
@@ -252,8 +250,8 @@ export default function ServicesPage() {
                         />
                       </li>
                     ) : (
-                      <li key={s.id} className={`flex items-start gap-6 px-6 py-4 ${s.isActive ? "" : "opacity-50"}`}>
-                        <div className="min-w-0 flex-1">
+                      <li key={s.id} className={`flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 md:flex-nowrap md:items-start md:gap-6 md:px-6 ${s.isActive ? "" : "opacity-50"}`}>
+                        <div className="min-w-0 basis-full md:flex-1 md:basis-auto">
                           <p className="text-[15px] text-[#232122]">
                             {s.name}
                             {bookableDaysLabel(s.bookableDays) && (
@@ -264,9 +262,9 @@ export default function ServicesPage() {
                           </p>
                           {s.description && <p className="mt-1 text-[12px] leading-relaxed text-[#8d8e8f]">{s.description}</p>}
                         </div>
-                        <div className="w-24 shrink-0 text-right text-[13px] text-[#4a4547]">{formatDuration(s.durationMins)}</div>
-                        <div className="w-28 shrink-0 text-right text-[14px] text-[#232122]">{formatPrice(s.price, s.priceFrom)}</div>
-                        <div className="flex w-40 shrink-0 justify-end gap-3">
+                        <div className="shrink-0 text-[13px] text-[#4a4547] md:w-24 md:text-right">{formatDuration(s.durationMins)}</div>
+                        <div className="shrink-0 text-[14px] text-[#232122] md:w-28 md:text-right">{formatPrice(s.price, s.priceFrom)}</div>
+                        <div className="ml-auto flex shrink-0 items-center justify-end gap-4 md:ml-0 md:w-40 md:gap-3">
                           <button
                             type="button"
                             onClick={() => update.mutate({ id: s.id, isActive: !s.isActive })}

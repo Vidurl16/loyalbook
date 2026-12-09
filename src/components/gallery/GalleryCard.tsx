@@ -34,7 +34,7 @@ export function GalleryCard({ item, index, onOpen }: { item: GalleryItemData; in
         <div className="font-display text-[16px] leading-tight text-ink">{item.title}</div>
         <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-muted">
           <span>{item.therapist}</span>
-          <span className="text-ink">{formatRand(item.price)}</span>
+          {item.price > 0 && <span className="text-ink">{formatRand(item.price)}</span>}
         </div>
       </div>
     </button>

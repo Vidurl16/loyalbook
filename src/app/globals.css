@@ -272,3 +272,13 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* iPhones zoom into any field whose text is smaller than 16px when it's tapped. Keep fields at
+   16px on phones so the page stays put; laptops keep the designed sizes. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

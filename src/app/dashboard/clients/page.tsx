@@ -2,7 +2,7 @@
 
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
+import { PageHeader, inputCls } from "@/components/dashboard/ui";
 
 const SPA_ID = process.env.NEXT_PUBLIC_SPA_ID!;
 
@@ -150,73 +150,82 @@ export default function ClientsPage() {
   const { data: clients } = trpc.clients.list.useQuery({ spaId: SPA_ID, search: search || undefined });
 
   return (
-    <div className="min-h-screen flex bg-[#faf6f5]">
+    <div>
       {adjustingClient && <AdjustPointsModal client={adjustingClient} onClose={() => setAdjustingClient(null)} />}
-      <DashboardSidebar />
 
-      <main className="flex-1 p-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-black">Guests</h1>
-            <p className="text-[#8D8E8F] text-sm mt-1">{clients?.length ?? 0} members</p>
-          </div>
+      <main className="flex-1 px-4 py-6 md:p-8">
+        <PageHeader title="Guests" lede={`${clients?.length ?? 0} members. Search to find someone, or adjust their points.`}>
           <input
             type="search"
-            placeholder="Search by name or email…"
+            placeholder="Search name, email or phone…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="border border-[#efdcd8] px-4 py-2.5 w-72 focus:outline-none focus:border-black bg-white text-black text-sm"
+            className={`${inputCls} bg-white md:w-72`}
+            aria-label="Search guests"
           />
-        </div>
+        </PageHeader>
 
-        <div className="bg-white border border-[#efdcd8] overflow-hidden">
+        {clients?.length === 0 && <p className="py-12 text-center text-[14px] text-[#8d8e8f]">No guests found.</p>}
+
+        {/* Phones: one card per guest */}
+        <ul className="divide-y divide-[#efdcd8] rounded-sm border border-[#efdcd8] bg-white md:hidden">
+          {clients?.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 p-4">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] text-[#232122]">{c.name ?? "No name"}</p>
+                {c.phone ? (
+                  <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="text-[13px] text-[#d41d7f]">
+                    {c.phone}
+                  </a>
+                ) : (
+                  <p className="truncate text-[12px] text-[#8d8e8f]">{c.email}</p>
+                )}
+                <p className="mt-1 text-[12px] text-[#8d8e8f]">
+                  {c._count.appointments} visit{c._count.appointments === 1 ? "" : "s"} · {(c.loyaltyAccount?.balance ?? 0).toLocaleString("en-ZA")} pts
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAdjustingClient(c as Client)}
+                className="shrink-0 rounded-sm border border-[#efdcd8] px-3 py-2 text-[12px] text-[#232122]"
+              >
+                Adjust pts
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {/* Laptops: table */}
+        <div className="hidden overflow-hidden rounded-sm border border-[#efdcd8] bg-white md:block">
           <table className="w-full">
-            <thead className="bg-[#faf6f5] border-b border-[#efdcd8]">
+            <thead className="border-b border-[#efdcd8] bg-[#faf6f5]">
               <tr>
-                {["Guest", "Contact", "Visits", "Points Balance", ""].map((h) => (
-                  <th key={h} className="text-left text-xs font-bold text-[#8D8E8F] px-5 py-3 uppercase tracking-widest">{h}</th>
+                {["Guest", "Contact", "Visits", "Points", ""].map((h) => (
+                  <th key={h} className="px-5 py-3 text-left text-[11px] uppercase tracking-[0.12em] text-[#8d8e8f]">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {clients?.map((c) => {
-                const pts = c.loyaltyAccount?.balance ?? 0;
-                return (
-                  <tr key={c.id} className="border-b border-[#faf6f5] hover:bg-[#faf6f5]/50 transition-colors">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-black flex items-center justify-center text-white font-bold text-xs">
-                          {c.name?.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="font-medium text-black text-sm">{c.name}</div>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="text-[#4A4A4A] text-sm">{c.email}</div>
-                      {c.phone && <div className="text-[#8D8E8F] text-xs">{c.phone}</div>}
-                    </td>
-                    <td className="px-5 py-4 text-[#4A4A4A] text-sm">{c._count.appointments}</td>
-                    <td className="px-5 py-4">
-                      <span className="bg-black text-white text-xs font-bold px-3 py-1">
-                        {pts.toLocaleString()} pts
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <button
-                        onClick={() => setAdjustingClient(c as Client)}
-                        className="text-xs px-3 py-1.5 border border-[#efdcd8] text-[#4A4A4A] hover:border-black hover:text-black transition-colors font-medium"
-                      >
-                        Adjust pts
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-              {clients?.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="text-center text-[#8D8E8F] py-12">No guests found.</td>
+              {clients?.map((c) => (
+                <tr key={c.id} className="border-b border-[#efdcd8] last:border-0 hover:bg-[#faf6f5]/50">
+                  <td className="px-5 py-4 text-[14px] text-[#232122]">{c.name}</td>
+                  <td className="px-5 py-4">
+                    <div className="text-[13px] text-[#4a4547]">{c.email}</div>
+                    {c.phone && <div className="text-[12px] text-[#8d8e8f]">{c.phone}</div>}
+                  </td>
+                  <td className="px-5 py-4 text-[14px] text-[#4a4547]">{c._count.appointments}</td>
+                  <td className="px-5 py-4 text-[14px] tabular-nums text-[#232122]">{(c.loyaltyAccount?.balance ?? 0).toLocaleString("en-ZA")}</td>
+                  <td className="px-5 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => setAdjustingClient(c as Client)}
+                      className="rounded-sm border border-[#efdcd8] px-3 py-1.5 text-[12px] text-[#4a4547] hover:border-[#232122] hover:text-[#232122]"
+                    >
+                      Adjust pts
+                    </button>
+                  </td>
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
         </div>

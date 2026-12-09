@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { DeleteButton, PageHeader, PublishToggle, Section, inputCls, labelCls, primaryBtn } from "@/components/dashboard/ui";
 import { trpc } from "@/lib/trpc";
@@ -24,9 +23,8 @@ export default function GalleryAdminPage() {
     setForm((f) => ({ ...f, [k]: k === "price" ? Number(e.target.value) : e.target.value }));
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <PageHeader title="Gallery" lede="The photos on the website's Gallery page. Only published photos are shown." />
 
         <div className="flex max-w-4xl flex-col gap-6">

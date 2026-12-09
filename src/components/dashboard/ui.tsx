@@ -21,7 +21,7 @@ export function PageHeader({ title, lede, children }: { title: string; lede?: st
 
 export function Section({ title, hint, children }: { title: React.ReactNode; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-sm border border-[#efdcd8] bg-white p-6">
+    <section className="rounded-sm border border-[#efdcd8] bg-white p-4 md:p-6">
       <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">{title}</h3>
       {hint && <p className="mt-1 text-[12px] text-[#8d8e8f]">{hint}</p>}
       <div className="mt-5 flex flex-col gap-4">{children}</div>

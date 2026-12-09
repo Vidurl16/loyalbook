@@ -79,14 +79,14 @@ export default async function HomePage() {
 
 function Hero({ profile }: { profile: SalonProfile }) {
   return (
-    <section className="container-x grid gap-10 py-10 md:min-h-[calc(100dvh-64px)] md:grid-cols-2 md:items-center md:py-16">
+    <section className="container-x grid gap-7 py-6 md:min-h-[calc(100dvh-64px)] md:grid-cols-2 md:items-center md:gap-10 md:py-16">
       <div className="order-2 md:order-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.logoUrl} alt={profile.name} className="mb-10 h-auto w-[200px] md:w-[240px]" />
+        <img src={brand.logoUrl} alt={profile.name} className="mb-6 h-auto w-[150px] md:mb-10 md:w-[240px]" />
         <p className="eyebrow mb-5">{profile.address.split(",").slice(-2).join(" ·")}</p>
         <h1 className="display-xl whitespace-pre-line">{profile.headline}</h1>
-        <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-soft">{profile.intro}</p>
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+        <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink-soft md:mt-6">{profile.intro}</p>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row md:mt-9">
           <Link href="/book" className="btn-primary">
             Book a treatment
           </Link>
@@ -102,7 +102,7 @@ function Hero({ profile }: { profile: SalonProfile }) {
         </p>
       </div>
       <div className="order-1 md:order-2">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-shell md:aspect-[4/5]">
+        <div className="relative aspect-[5/4] overflow-hidden rounded-sm bg-shell md:aspect-[4/5]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={profile.heroImageUrl} alt={`Hair by ${profile.name}`} className="h-full w-full object-cover" />
         </div>

@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc";
 import { groupByCategory } from "@/lib/menu";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { Avatar } from "@/components/ui/Avatar";
 
@@ -188,9 +187,8 @@ export default function StaffPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#faf6f5]">
-      <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-8">
+    <div>
+      <main className="flex-1 px-4 py-6 md:p-8">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
             <h2 className="font-display text-[28px] text-[#232122]">Therapists</h2>
