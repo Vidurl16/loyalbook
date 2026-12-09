@@ -5,8 +5,10 @@ has its **own database** and its own branding via `NEXT_PUBLIC_BRAND_*` env vars
 (`src/lib/brand.ts`; defaults are Viv-a-cious). See `DEPLOY.md` for env vars.
 
 Client docs for Viv-a-cious live in the repo root: `Vivacious-Website-Proposal-October-2026.pdf`
-(what was promised) and `Vivacious-Owners-Guide-October-2026.pdf` (how the owner runs it).
-Behaviour should match those documents.
+(what was promised) and `Vivacious-Owners-Guide-December-2026.pdf` (how the owner runs it, step by
+step with screenshots; supersedes the October guide). Behaviour should match those documents. The
+guide is built from `docs/owner-guide/guide.html` with `node docs/owner-guide/render.cjs`; update it
+(and its `shots/`) when admin screens change.
 
 ## Stack
 

@@ -113,6 +113,35 @@ function TreatmentForm({
   );
 }
 
+/** The line clients read under a category heading, editable in place. */
+function CategoryNote({ category, note, saving, onSave }: { category: string; note: string; saving: boolean; onSave: (note: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(note);
+  if (editing)
+    return (
+      <div className="border-b border-[#efdcd8] bg-[#fffafa] px-6 py-4">
+        <label className={label}>Note under “{category}” on the menu</label>
+        <textarea className={input} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Gents add R100. Leave empty for no note." autoFocus />
+        <div className="mt-3 flex gap-2">
+          <button type="button" className={primary} disabled={saving} onClick={() => { onSave(text); setEditing(false); }}>
+            {saving ? "Saving…" : "Save note"}
+          </button>
+          <button type="button" className={ghost} onClick={() => { setText(note); setEditing(false); }}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="flex items-start justify-between gap-6 border-b border-[#efdcd8] bg-[#fdf9f8] px-6 py-3">
+      <p className={`text-[12px] leading-relaxed ${note ? "text-[#4a4547]" : "italic text-[#b9aeab]"}`}>{note || "No note under this category."}</p>
+      <button type="button" onClick={() => { setText(note); setEditing(true); }} className="shrink-0 text-[11px] uppercase tracking-[0.1em] text-[#d41d7f] hover:text-[#232122]">
+        {note ? "Edit note" : "Add note"}
+      </button>
+    </div>
+  );
+}
+
 export default function ServicesPage() {
   const utils = trpc.useUtils();
   const { data: services, isLoading } = trpc.services.adminList.useQuery({ spaId: SPA_ID }, { enabled: !!SPA_ID });
@@ -121,6 +150,8 @@ export default function ServicesPage() {
     utils.services.list.invalidate();
   };
   const update = trpc.services.update.useMutation({ onSuccess: refresh });
+  const { data: notes } = trpc.services.notes.useQuery({ spaId: SPA_ID }, { enabled: !!SPA_ID });
+  const setNote = trpc.services.setNote.useMutation({ onSuccess: (n) => utils.services.notes.setData({ spaId: SPA_ID }, n) });
   const create = trpc.services.create.useMutation({ onSuccess: refresh });
 
   const [adding, setAdding] = useState(false);
@@ -193,6 +224,12 @@ export default function ServicesPage() {
                   <h3 className="text-[13px] uppercase tracking-[0.1em] text-[#232122]">{category}</h3>
                   <span className="text-[12px] text-[#8d8e8f]">{rows.length}</span>
                 </header>
+                <CategoryNote
+                  category={category}
+                  note={notes?.[category] ?? ""}
+                  saving={setNote.isPending}
+                  onSave={(note) => setNote.mutate({ spaId: SPA_ID, category, note })}
+                />
                 <ul className="divide-y divide-[#f3e6e3]">
                   {rows.map((s) =>
                     editingId === s.id ? (

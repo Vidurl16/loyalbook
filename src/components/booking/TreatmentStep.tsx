@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatDuration, formatFromPrice, formatPrice } from "@/lib/format";
-import { CATEGORY_NOTES, bookableDaysLabel, groupByCategory } from "@/lib/menu";
+import { bookableDaysLabel, groupByCategory } from "@/lib/menu";
 import { CardListSkeleton } from "@/components/ui/Skeleton";
 import { StepHeading } from "./StepHeading";
 
@@ -28,6 +28,7 @@ export function TreatmentStep({
   initialCategory,
   onlyServiceIds,
   therapistName,
+  notes = {},
   onSelect,
 }: {
   services: ServiceRow[];
@@ -35,6 +36,7 @@ export function TreatmentStep({
   initialCategory?: string;
   onlyServiceIds?: string[];
   therapistName?: string;
+  notes?: Record<string, string>;
   onSelect: (serviceId: string) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -127,8 +129,8 @@ export function TreatmentStep({
                   <h2 className="font-display text-[22px] text-ink">{name}</h2>
                   <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{rows.length}</span>
                 </div>
-                {CATEGORY_NOTES[name] && (
-                  <p className="mt-1.5 max-w-2xl border-l-2 border-l-blush pl-3 text-[13px] leading-relaxed text-ink-soft">{CATEGORY_NOTES[name]}</p>
+                {notes[name] && (
+                  <p className="mt-1.5 max-w-2xl border-l-2 border-l-blush pl-3 text-[13px] leading-relaxed text-ink-soft">{notes[name]}</p>
                 )}
               </div>
               <ul className="card divide-y divide-hairline">

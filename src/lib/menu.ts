@@ -42,6 +42,17 @@ export const CATEGORY_NOTES: Record<string, string> = {
   "Pensioners' Wednesday": "Every Wednesday, for pensioners.",
 };
 
+/** The notes clients see: the defaults above, with the owner's edits (Spa.settings.categoryNotes)
+ *  on top. An empty edit hides that category's note. */
+export function categoryNotesFromSettings(settings: unknown): Record<string, string> {
+  const raw = (settings as { categoryNotes?: unknown } | null)?.categoryNotes;
+  const edits = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const out: Record<string, string> = { ...CATEGORY_NOTES };
+  for (const [k, v] of Object.entries(edits)) if (typeof v === "string") out[k] = v.trim();
+  for (const k of Object.keys(out)) if (!out[k]) delete out[k];
+  return out;
+}
+
 const CATEGORY_RANK = new Map<string, number>(MENU_CATEGORIES.map((c, i) => [c, i]));
 
 export function compareCategories(a: string, b: string) {

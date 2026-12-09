@@ -35,6 +35,7 @@ export function BookingFlow() {
   const [notes, setNotes] = useState("");
 
   const { data: services, isLoading: servicesLoading } = trpc.services.list.useQuery({ spaId: SPA_ID });
+  const { data: categoryNotes } = trpc.services.notes.useQuery({ spaId: SPA_ID });
   const { data: allStaff } = trpc.staff.list.useQuery({ spaId: SPA_ID });
   const { data: staffForService } = trpc.staff.list.useQuery(
     { spaId: SPA_ID, serviceId: draft.serviceId },
@@ -93,6 +94,7 @@ export function BookingFlow() {
       <div key={step} className="page-in mt-8">
         {step === "treatment" && (
           <TreatmentStep
+            notes={categoryNotes}
             services={services ?? []}
             loading={servicesLoading}
             initialCategory={draft.category}

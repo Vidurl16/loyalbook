@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Viv-a-cious — Owner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abel&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#faf6f5; --line:#efdcd8; --blush:#f7e9e6; --ink:#232122; --soft:#5d5759; --muted:#8d8e8f;
+    --pink:#fe329c; --pinkd:#d41d7f; --rose:#c98d82; --green:#3f7a4a; --greenbg:#eef5ef;
+  }
+  *{ box-sizing:border-box; }
+  @page{ size:840px 1180px; margin:0; }
+  body{ margin:0; background:#eee6e3; color:var(--ink); font-family:'Abel',sans-serif; font-size:15.5px; line-height:1.55; width:840px; }
+  .page{ padding:46px 54px 60px; background:#fff; height:1180px; overflow:hidden; position:relative; break-after:page; }
+  .page:last-child{ break-after:auto; }
+  @media print{ body{ background:#fff; } }
+  .kicker{ font-size:11.5px; letter-spacing:3.5px; text-transform:uppercase; color:var(--rose); margin-bottom:6px; }
+  h1.title{ font-family:'Marcellus',serif; font-weight:400; font-size:34px; margin:0 0 8px; line-height:1.15; }
+  h2{ font-family:'Marcellus',serif; font-weight:400; font-size:19px; margin:0 0 6px; }
+  h3.step{ font-family:'Marcellus',serif; font-weight:400; font-size:25px; margin:0 0 4px; display:flex; align-items:center; }
+  .stepno{ display:inline-flex; align-items:center; justify-content:center; font-family:'Abel',sans-serif; font-size:13px; letter-spacing:1px; color:#fff; background:var(--pink); min-width:38px; height:30px; border-radius:2px; margin-right:12px; padding:0 8px; }
+  .lead{ color:var(--soft); margin:0 0 14px; }
+  .shot{ width:100%; display:block; border:1px solid var(--line); border-radius:2px; margin:0 0 6px; }
+  .cap{ font-size:12.5px; color:var(--muted); margin:0 0 14px; }
+  .phones{ display:flex; gap:22px; justify-content:center; margin:4px 0 8px; }
+  .phone{ width:248px; text-align:center; }
+  .phone img{ width:248px; border:1px solid var(--line); border-radius:14px; display:block; box-shadow:0 6px 20px rgba(35,33,34,0.08); }
+  .phone .cap{ margin:8px 0 0; }
+  .card{ border:1px solid var(--line); background:#fff; padding:15px 18px; margin:0 0 12px; }
+  .lbl{ display:inline-block; font-size:10.5px; letter-spacing:1.8px; text-transform:uppercase; padding:3px 9px; border-radius:2px; margin-bottom:7px; }
+  .lbl-what{ background:var(--blush); color:var(--pinkd); }
+  .lbl-do{ background:var(--greenbg); color:var(--green); }
+  .card p{ margin:0; }
+  .card b, .tip b, .lead b{ color:var(--ink); }
+  ol.do{ margin:0; padding-left:22px; }
+  ol.do li{ margin:5px 0; padding-left:2px; }
+  .tip{ background:var(--ground); border-left:3px solid var(--pink); padding:10px 15px; font-size:14px; color:var(--soft); margin:0 0 12px; }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .foot{ position:absolute; bottom:22px; left:54px; right:54px; display:flex; justify-content:space-between; font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#b9aeab; border-top:1px solid var(--line); padding-top:8px; }
+  .toc{ list-style:none; margin:6px 0 0; padding:0; }
+  .toc li{ display:flex; justify-content:space-between; border-bottom:1px dotted var(--line); padding:6px 0; }
+  .toc .n{ color:var(--pinkd); letter-spacing:1px; }
+  .btn{ display:inline-block; font-size:11px; letter-spacing:1.6px; text-transform:uppercase; padding:1px 7px; border-radius:2px; background:var(--ink); color:#fff; white-space:nowrap; }
+  .btn.pink{ background:var(--pink); }
+  .btn.line{ background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn.text{ background:none; color:var(--pinkd); padding:0; }
+  .check{ list-style:none; padding:0; margin:0; }
+  .check li{ display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .box{ flex:0 0 18px; height:18px; border:1.5px solid var(--rose); border-radius:2px; margin-top:2px; }
+  .where{ font-size:12.5px; color:var(--rose); letter-spacing:1px; text-transform:uppercase; white-space:nowrap; margin-left:auto; padding-left:12px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ COVER ══════════ -->
+<div class="page" style="background:var(--ground);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0;">
+  <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#fe329c 0 20%,#e8bab3 20% 40%,#232122 40% 60%,#e8bab3 60% 80%,#fe329c 80%);"></div>
+  <img src="../../public/brand/vivacious-logo.png" alt="Viv-a-cious Hair &amp; Beauty" style="width:330px;margin-bottom:34px;" />
+  <div class="kicker" style="letter-spacing:6px;">Owner's Handbook · December 2026</div>
+  <h1 class="title" style="font-size:46px;margin:6px 0 18px;">Running your website,<br/>step by step</h1>
+  <div style="width:70px;height:2px;background:var(--pink);margin:0 auto 26px;"></div>
+  <p style="color:var(--soft);max-width:520px;margin:0 auto;line-height:1.8;font-size:16px;">
+    How your clients book, and how you change your menu, prices,<br/>team, hours, photos and rewards yourself.<br/>
+    Every step has a picture. No technical knowledge needed.
+  </p>
+  <img src="shots/c-home.png" alt="" style="width:200px;border-radius:14px;border:1px solid var(--line);margin-top:40px;box-shadow:0 10px 30px rgba(35,33,34,0.12);" />
+  <p style="position:absolute;bottom:34px;left:0;right:0;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;">Viv-a-cious Hair &amp; Beauty · 34 Beachway Place, Durban North</p>
+</div>
+
+<!-- ══════════ CONTENTS ══════════ -->
+<div class="page">
+  <div class="kicker">Start here</div>
+  <h1 class="title">What's in this guide</h1>
+  <p class="lead"><b>Part A</b> shows what your clients see when they book. <b>Part B</b> shows how you run everything from the admin area. Each step has a screenshot from your own site and short, numbered instructions.</p>
+
+  <div class="two">
+    <div class="card">
+      <h2>Part A · How clients book</h2>
+      <ol class="toc">
+        <li><span>The home page &amp; menu</span><span class="n">A1</span></li>
+        <li><span>Choosing a treatment &amp; time</span><span class="n">A2</span></li>
+        <li><span>Signing in &amp; their account</span><span class="n">A3</span></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Your first week</h2>
+      <ol class="toc">
+        <li><span>A checklist to get everything ready</span><span class="n">C</span></li>
+        <li><span>What still needs your developer</span><span class="n">C</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Part B · How you run the salon</h2>
+    <div class="two" style="gap:0 28px;">
+      <ol class="toc">
+        <li><span>Signing in &amp; the Overview</span><span class="n">B1</span></li>
+        <li><span>Bookings: confirm, complete, no-show</span><span class="n">B2</span></li>
+        <li><span>Changing a price, time or description</span><span class="n">B3</span></li>
+        <li><span>Adding a treatment &amp; day-only specials</span><span class="n">B4</span></li>
+        <li><span>Notes under a category (e.g. gents' prices)</span><span class="n">B5</span></li>
+        <li><span>Adding a therapist</span><span class="n">B6</span></li>
+        <li><span>Choosing their treatments</span><span class="n">B7</span></li>
+      </ol>
+      <ol class="toc">
+        <li><span>Opening hours</span><span class="n">B8</span></li>
+        <li><span>Website words, phone &amp; photo</span><span class="n">B9</span></li>
+        <li><span>Gallery photos</span><span class="n">B10</span></li>
+        <li><span>Client reviews</span><span class="n">B11</span></li>
+        <li><span>Loyalty points: your numbers</span><span class="n">B12</span></li>
+        <li><span>Vouchers at the till &amp; guests' points</span><span class="n">B13</span></li>
+        <li><span>Secret shopper</span><span class="n">B14</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tip"><b>Where to find it:</b> your website is <b>vivacious-taupe.vercel.app</b> (your own <b>viv-a-cious.co.za</b> address will replace it). The admin area is the same address with <b>/dashboard</b> on the end. Sign in with your owner email and password. It works on a laptop, tablet or phone, with nothing to install.</div>
+  <div class="tip"><b>Good to know:</b> every change you save in the admin area shows on the website straight away. You can't break anything: if you make a mistake, change it back the same way.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>Contents</span></div>
+</div>
+
+<!-- ══════════ PART A DIVIDER ══════════ -->
+<div class="page" style="display:flex;flex-direction:column;justify-content:center;background:var(--ground);">
+  <div class="kicker">Part A</div>
+  <h1 class="title" style="font-size:44px;">How clients book</h1>
+  <div style="height:2px;width:70px;background:var(--pink);margin:22px 0;"></div>
+  <p class="lead" style="max-width:560px;font-size:17px;">Follow the same journey a client takes on their phone, from your home page to a booking in your diary. Knowing this makes it easy to help a client over the phone or on WhatsApp.</p>
+  <p class="lead" style="max-width:560px;">Clients don't pay online. They book, come in, and pay at the till as usual. The website takes the booking and keeps track of their points.</p>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>Part A</span></div>
+</div>
+
+<!-- A1 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">A1</span>The home page &amp; menu</h3>
+  <p class="lead">What a client sees when they open your website, and the menu after tapping <b>Book</b>.</p>
+  <div class="phones">
+    <div class="phone"><img src="shots/c-home.png" alt="Home page" /><p class="cap">Home: your photo, words, phone &amp; WhatsApp</p></div>
+    <div class="phone"><img src="shots/c-menu.png" alt="Treatment categories" /><p class="cap">Book: every category with prices</p></div>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-what">What they see</span>
+    <p>Your hero photo, headline and introduction, then your categories, gallery, opening hours and contact details. A <b>Book</b> button is always at the top, and a menu bar sits at the bottom of the screen.</p>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-do">What the client does</span>
+    <ol class="do">
+      <li>Taps <b>Book</b>.</li>
+      <li>Picks a category (e.g. <b>Laser Hair Removal</b>), or types in the search box.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>You control:</b> the photo, headline, introduction, phone and WhatsApp number (step B9), and the whole menu (steps B3 to B5).</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>A1 · Home &amp; menu</span></div>
+</div>
+
+<!-- A2 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">A2</span>Choosing a treatment &amp; time</h3>
+  <p class="lead">Each category lists its treatments with price and time. The client taps one, then picks a time.</p>
+  <div class="phones">
+    <div class="phone"><img src="shots/c-treatments.png" alt="Treatments in a category" /><p class="cap">The note under the heading is yours (B5)</p></div>
+    <div class="phone"><img src="shots/c-time-picked.png" alt="Picking a time" /><p class="cap">Only times that fit are shown</p></div>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-what">What they see</span>
+    <p>The next four weeks of days. Days you're closed are greyed out. The times shown always leave room for the <b>whole</b> treatment before closing, and never overlap another booking.</p>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-do">What the client does</span>
+    <ol class="do">
+      <li>Taps a treatment, e.g. <b>Upper Lip</b>.</li>
+      <li>Picks a day, then a time, then taps <b>Continue</b>.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Before your team is added</b>, clients choose any time within your opening hours and the booking arrives as <b>Unassigned</b>. Once you add therapists (B6), clients can also pick who they'd like, or "Any therapist".</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>A2 · Treatment &amp; time</span></div>
+</div>
+
+<!-- A3 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">A3</span>Signing in &amp; their account</h3>
+  <p class="lead">To finish, the client signs in or joins (free, a few seconds). Their choice is kept while they do.</p>
+  <div class="phones">
+    <div class="phone"><img src="shots/c-signin.png" alt="Sign in to finish" /><p class="cap">Sign in, or join with email or Google</p></div>
+    <div class="phone"><img src="shots/c-account.png" alt="Client account" /><p class="cap">Their account: next visit and points</p></div>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-what">What they see</span>
+    <p>After confirming, the booking shows in <b>My account</b> as "Awaiting confirmation" until you confirm it (B2). They see their points, how close they are to a voucher, and can manage or cancel upcoming visits.</p>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-do">What the client does</span>
+    <ol class="do">
+      <li>Taps <b>Sign in</b> or <b>Join free</b>, then <b>Confirm booking</b>.</li>
+      <li>Later, taps <b>Rewards</b> to turn points into a voucher code to show at the till (B13).</li>
+    </ol>
+  </div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>A3 · Account</span></div>
+</div>
+
+<!-- ══════════ PART B DIVIDER ══════════ -->
+<div class="page" style="display:flex;flex-direction:column;justify-content:center;background:var(--ground);">
+  <div class="kicker">Part B</div>
+  <h1 class="title" style="font-size:44px;">How you run the salon</h1>
+  <div style="height:2px;width:70px;background:var(--pink);margin:22px 0;"></div>
+  <p class="lead" style="max-width:580px;font-size:17px;">Everything clients see is changed here, by you: bookings, prices, treatment times, your team, opening hours, photos and loyalty rewards.</p>
+  <p class="lead" style="max-width:580px;">The menu on the left of the admin area takes you to each section. The steps follow that menu from top to bottom.</p>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>Part B</span></div>
+</div>
+
+<!-- B1 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B1</span>Signing in &amp; the Overview</h3>
+  <p class="lead">Go to your website address with <b>/dashboard</b> on the end, and sign in with your owner email and password.</p>
+  <img class="shot" src="shots/a-overview.png" alt="Overview" />
+  <p class="cap">The Overview: your day at a glance.</p>
+  <div class="card">
+    <span class="lbl lbl-what">What you see</span>
+    <p>Today's treatments, this month's takings from completed treatments, points given out, and clients with birthdays coming up. The menu on the left takes you everywhere else.</p>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Glance at <b>Today's treatments</b> each morning.</li>
+      <li>Tap <span class="btn pink">✓ Done</span> next to a treatment when the client has been, to give them their points.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>+ New booking</b> (bottom left) opens the booking page so you can see it as clients do. Bookings made there go under <b>your</b> name, so for a client on the phone it's easiest to WhatsApp them the website link.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B1 · Overview</span></div>
+</div>
+
+<!-- B2 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B2</span>Bookings: confirm, complete, no-show</h3>
+  <p class="lead">Every booking, soonest first. This is where you say yes, and mark each visit off afterwards.</p>
+  <img class="shot" src="shots/a-bookings.png" alt="Bookings" />
+  <p class="cap">New bookings show <b>To confirm</b>. "Unassigned" means no therapist has been chosen yet.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>When a booking comes in, check your diary and tap <span class="btn">Confirm</span>. The client sees "Confirmed" in their account.</li>
+      <li>After the visit, tap <span class="btn pink">Complete ✓</span>. The client's points are added automatically, once.</li>
+      <li>Didn't arrive? Tap <span class="btn line">No show</span>. Need to cancel? Tap <span class="btn text">Cancel</span>. No points are given for either.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Finding a booking:</b> use <b>From</b> / <b>To</b> for dates, <b>Status</b> to see only "To confirm", or <b>Therapist</b> for one person's day. <b>Clear filters</b> shows everything, newest first.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B2 · Bookings</span></div>
+</div>
+
+<!-- B3 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B3</span>Changing a price, time or description</h3>
+  <p class="lead">Open <b>Treatments</b> in the menu. All 215 treatments are listed by category, exactly as clients see them.</p>
+  <img class="shot" src="shots/a-treatment-edit.png" alt="Editing a treatment" />
+  <p class="cap">Tap <b>Edit</b> on any treatment and the form opens right there.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Find the treatment: scroll, or type part of the name in <b>Search treatments</b>.</li>
+      <li>Tap <span class="btn text">Edit</span>, change the <b>Price</b>, <b>Minutes</b> or <b>Description</b>, then tap <span class="btn">Save changes</span>.</li>
+      <li>To take a treatment off the website, tap <span class="btn line" style="color:var(--green);">On menu</span>. It turns to <b>Off</b>. Tap again to bring it back.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Minutes matter:</b> the booking page uses them to work out which times fit. Most times were estimated from your price list, so please check the ones you know take longer or shorter. Tick <b>Starting price</b> to show "from R995"; a price of <b>0</b> shows "Price on request".</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B3 · Treatments</span></div>
+</div>
+
+<!-- B4 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B4</span>Adding a treatment &amp; day-only specials</h3>
+  <p class="lead">New treatment, new special? Add it in a minute, under any category.</p>
+  <img class="shot" src="shots/a-treatment-add.png" alt="Adding a treatment" />
+  <p class="cap">Example: a special only bookable on Wednesdays.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Tap <span class="btn">+ Add treatment</span> at the top of the Treatments page.</li>
+      <li>Fill in the <b>name</b>, <b>category</b> (pick one from the list, or type a new one), <b>price</b> and <b>minutes</b>.</li>
+      <li>Only for specials: tap the days it can be booked, e.g. <b>Wed</b>. Leave all days off for "any day we're open".</li>
+      <li>Tap <span class="btn">Add to menu</span>. It's on the website straight away.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Already set up for you:</b> Pensioners' Wednesday treatments can only be booked on Wednesdays, and make-up trials only Tuesday to Thursday. Clients see a "Wednesdays only" label and other days are greyed out for them.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B4 · Add a treatment</span></div>
+</div>
+
+<!-- B5 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B5</span>Notes under a category</h3>
+  <p class="lead">The short line under a category heading on the menu, for terms that apply to every treatment in it, like gents' prices.</p>
+  <img class="shot" src="shots/a-note-edit.png" alt="Editing a category note" />
+  <p class="cap">The Laser Hair Removal note, open for editing.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>On the Treatments page, find the category. Its note is in the pink strip under the heading.</li>
+      <li>Tap <span class="btn text">Edit note</span>, change the wording, and tap <span class="btn">Save note</span>.</li>
+      <li>To remove a note, empty the box and save. To add one where there isn't one, tap <span class="btn text">Add note</span>.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Please check:</b> the Cutera laser note currently reads "Gents add R125 per session, R500 on a course of 4, R1,000 on a course of 6." and Waxing reads "Ladies' prices. Gents add R100." Change them here if the wording or amounts should be different.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B5 · Category notes</span></div>
+</div>
+
+<!-- B6 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B6</span>Adding a therapist</h3>
+  <p class="lead">Open <b>Therapists</b> in the menu and tap <span class="btn">+ Add therapist</span>.</p>
+  <img class="shot" src="shots/a-therapist-form-top.png" alt="New therapist form" style="max-height:620px;object-fit:cover;object-position:top;" />
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Type their <b>full name</b> and <b>email</b>, and a sentence or two for the <b>bio</b>. Clients read this when choosing.</li>
+      <li>Tap <span class="btn line">Upload photo</span> and choose a photo from your phone or computer. No photo yet? Their initials show in the colour you pick.</li>
+      <li>Set their <b>working hours</b>: tick the days they work and set start and finish times. Untick days off.</li>
+    </ol>
+  </div>
+  <div class="tip">Then choose their treatments (next page) and tap <b>Add therapist</b>. Their profile appears on your home page under "The team".</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B6 · Add a therapist</span></div>
+</div>
+
+<!-- B7 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B7</span>Choosing their treatments</h3>
+  <p class="lead">Further down the same form: tick what this person does. This decides which bookings they can take.</p>
+  <img class="shot" src="shots/a-therapist-form-treatments.png" alt="Treatments this therapist offers" />
+  <p class="cap">Tick a category name to tick everything in it at once.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Tick each treatment they offer, or tick a whole category, e.g. <b>Hair Colour</b>.</li>
+      <li>Tap <span class="btn">Add therapist</span> (or <span class="btn">Save</span> when editing).</li>
+      <li>To change someone later, tap <span class="btn text">Edit</span> on their card. <span class="btn text" style="color:var(--muted);">Remove</span> takes them off the site; their past bookings stay.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <span class="lbl lbl-what">How booking changes</span>
+    <p>For treatments with trained therapists, clients see only times when one of them is working and free, and can pick a person or "Any therapist". The website then gives the booking to someone who's free. Treatments nobody is ticked for keep using your opening hours and arrive <b>Unassigned</b>.</p>
+  </div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B7 · Their treatments</span></div>
+</div>
+
+<!-- B8 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B8</span>Opening hours</h3>
+  <p class="lead">Open <b>Settings</b> in the menu and scroll to <b>Opening hours</b>.</p>
+  <img class="shot" src="shots/a-settings-hours.png" alt="Opening hours" />
+  <p class="cap">Already set from your website: Mon–Thu 8:30–4:30, Fri–Sat 8:30–5:00, Sunday closed.</p>
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Tick the days you're open and set the opening and closing time for each.</li>
+      <li>Untick a day to close it.</li>
+      <li>Scroll to the bottom and tap <span class="btn">Save changes</span>.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>One place, used everywhere:</b> these hours show at the bottom of every page of the website, and decide which times clients can book (until therapists are added with their own hours). Closing early one day? Change it, then change it back afterwards.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B8 · Opening hours</span></div>
+</div>
+
+<!-- B9 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B9</span>Website words, phone &amp; photo</h3>
+  <p class="lead">Also in <b>Settings</b>, under <b>Website</b>: the words and picture at the top of your home page, and how clients reach you.</p>
+  <img class="shot" src="shots/a-settings-website.png" alt="Website settings" style="max-height:668px;object-fit:cover;object-position:top;" />
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Change the <b>headline</b> or <b>introduction</b>. Press Enter in the headline to choose where the line breaks.</li>
+      <li>Check the <b>phone</b> and <b>WhatsApp</b> numbers. Clients tap these to call or message you.</li>
+      <li>Tap <span class="btn line">Replace photo</span> to choose a new main photo. A tall photo of your work looks best.</li>
+      <li>Tap <span class="btn">Save changes</span> at the bottom of the page.</li>
+    </ol>
+  </div>
+  <div class="tip">The salon name and address are in <b>Salon details</b> at the top of Settings.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B9 · Website</span></div>
+</div>
+
+<!-- B10 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B10</span>Gallery photos</h3>
+  <p class="lead">Open <b>Gallery</b> in the menu. Photos here appear on the Gallery page of your website.</p>
+  <img class="shot" src="shots/a-gallery.png" alt="Gallery" />
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Tap <span class="btn line">Upload photo</span> and choose a picture of your work.</li>
+      <li>Give it a short <b>title</b> (e.g. "Balayage") and a <b>category</b>. Therapist and price are optional.</li>
+      <li>Tap <span class="btn">Add to gallery</span>.</li>
+      <li>Tap <b>● Published</b> under a photo to hide it from the website without deleting it, or <b>Delete</b> to remove it.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Tip:</b> photos taken in good daylight, straight on, look best. Only post photos of clients who are happy to be shown.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B10 · Gallery</span></div>
+</div>
+
+<!-- B11 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B11</span>Client reviews</h3>
+  <p class="lead">Open <b>Reviews</b>. Add kind words clients have sent you (by WhatsApp, Google or in person) so they show on your home page.</p>
+  <img class="shot" src="shots/a-reviews.png" alt="Reviews" />
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li>Type the client's <b>name</b> (first name and initial is fine), choose the <b>stars</b>, and paste their <b>review</b>.</li>
+      <li>Add the treatment, therapist or a photo if you like.</li>
+      <li>Keep the permission box ticked only if the client has said yes, then tap <span class="btn">Add review</span>.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Only real reviews, with permission.</b> The sample reviews from the demo have been removed, so your home page shows only what you add here.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B11 · Reviews</span></div>
+</div>
+
+<!-- B12 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B12</span>Loyalty points: your numbers</h3>
+  <p class="lead">Open <b>Loyalty</b>. Decide how many points clients earn, and what they're worth.</p>
+  <div style="display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start;">
+    <img class="shot" src="shots/a-loyalty-crop.png" alt="Loyalty settings" />
+    <div>
+      <div class="card">
+        <span class="lbl lbl-do">What to do</span>
+        <ol class="do">
+          <li><b>Earning:</b> e.g. 10 points for every R100 spent.</li>
+          <li><b>Vouchers:</b> what points are worth at the till, e.g. 100 points = R100 off. Set the smallest voucher and how long a voucher lasts.</li>
+          <li><b>Bonuses:</b> birthday points, and a thank-you for coming back within a number of days.</li>
+          <li>Leave <b>Points expire</b> blank so points never run out, or enter a number of days.</li>
+          <li>Tap <span class="btn">Save changes</span>.</li>
+        </ol>
+      </div>
+      <div class="tip"><b>Check the pink box</b> at the bottom of the page. It works out in plain words what your numbers mean for a client, e.g. "a R500 treatment earns 50 points, worth R50 later".</div>
+      <div class="tip">Changing the numbers never takes points away from clients, and voucher codes already given out keep their value.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B12 · Loyalty</span></div>
+</div>
+
+<!-- B13 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B13</span>Vouchers at the till &amp; guests' points</h3>
+  <p class="lead">When a client shows you a voucher code, check and apply it here so it can't be used twice.</p>
+  <img class="shot" src="shots/a-vouchers.png" alt="Redeem a voucher" />
+  <div class="card">
+    <span class="lbl lbl-do">At the till</span>
+    <ol class="do">
+      <li>Open <b>Vouchers</b> and type the code from the client's phone (it starts with <b>VIV-</b>). Tap <span class="btn">Check</span>.</li>
+      <li>If it's valid, you'll see the amount. Tap <span class="btn">Apply R… discount</span> and take that amount off their bill. The code can't be used again.</li>
+    </ol>
+  </div>
+  <img class="shot" src="shots/a-guests.png" alt="Guests" style="margin-top:4px;" />
+  <div class="card">
+    <span class="lbl lbl-do">Guests</span>
+    <p><b>Guests</b> lists every client with their visits and points. Search by name or email. Tap <span class="btn line">Adjust pts</span> to add or remove points by hand, e.g. for a goodwill gesture, with a short reason.</p>
+  </div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B13 · Vouchers &amp; guests</span></div>
+</div>
+
+<!-- B14 -->
+<div class="page">
+  <h3 class="step"><span class="stepno">B14</span>Secret shopper</h3>
+  <p class="lead">Clients can enter to become a secret shopper from your website. Only you, the owner, can see this page. Your team never sees who entered.</p>
+  <img class="shot" src="shots/a-secret.png" alt="Secret shopper" />
+  <div class="card">
+    <span class="lbl lbl-do">What to do</span>
+    <ol class="do">
+      <li><b>Entries</b> lists everyone who entered, and whether the draw <b>chose</b> them. Chosen shoppers can then register a visit from the website.</li>
+      <li>After their visit they send a detailed review. It appears under <b>Reviews to action</b>.</li>
+      <li>Read it, tap <span class="btn">Approve</span> with the amount to pay back, then <span class="btn">Mark reimbursed</span> once you've paid them.</li>
+    </ol>
+  </div>
+  <div class="tip">What a shopper can win is set at the bottom of <b>Settings</b>, under <b>Mystery shopper rewards</b>.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>B14 · Secret shopper</span></div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="page">
+  <div class="kicker">Your first week</div>
+  <h1 class="title">Getting everything ready</h1>
+  <p class="lead">Work down this list. Each item takes a few minutes and is done entirely by you in the admin area.</p>
+  <ul class="check">
+    <li><span class="box"></span><span><b>Add your team</b> with a photo, short bio, working hours and the treatments each person does.</span><span class="where">B6 · B7</span></li>
+    <li><span class="box"></span><span><b>Check treatment times</b>, especially longer hair, spa and body treatments. Times decide which slots clients can book.</span><span class="where">B3</span></li>
+    <li><span class="box"></span><span><b>Check the gents' wording</b> on the Laser and Waxing notes.</span><span class="where">B5</span></li>
+    <li><span class="box"></span><span><b>Set your loyalty numbers</b>: points per Rand, voucher value, birthday bonus.</span><span class="where">B12</span></li>
+    <li><span class="box"></span><span><b>Add gallery photos</b> of your best work, and a few real reviews.</span><span class="where">B10 · B11</span></li>
+    <li><span class="box"></span><span><b>Check your opening hours</b> and the phone and WhatsApp numbers.</span><span class="where">B8 · B9</span></li>
+    <li><span class="box"></span><span><b>Make a test booking</b> from your phone, then confirm and complete it in Bookings to see the whole journey.</span><span class="where">A1–A3 · B2</span></li>
+  </ul>
+
+  <div class="card" style="margin-top:26px;">
+    <h2>What still needs your developer</h2>
+    <p style="color:var(--soft);margin-bottom:8px;">These two are one-off technical set-ups, not things you change day to day.</p>
+    <ol class="do">
+      <li><b>Your web address:</b> pointing <b>viv-a-cious.co.za</b> at the new site. This needs access to where the domain is managed today. Your email addresses are not affected.</li>
+      <li><b>Booking emails:</b> switching on the service that emails clients when you confirm a booking.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Stuck?</b> Take a screenshot of the page and send it to your developer on WhatsApp. It's almost always a quick fix.</div>
+  <div class="foot"><span>Viv-a-cious · Owner's Guide</span><span>Checklist</span></div>
+</div>
+
+</body>
+</html>
